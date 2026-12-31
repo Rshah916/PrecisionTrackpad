@@ -1695,9 +1695,9 @@ namespace PrecisionTrackpad
 
         public AppleCard()
         {
-            BackColor = Color.Transparent;
             SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
                      ControlStyles.OptimizedDoubleBuffer | ControlStyles.SupportsTransparentBackColor, true);
+            BackColor = Color.Transparent;
         }
 
         protected override void OnPaint(PaintEventArgs e)
@@ -1726,14 +1726,14 @@ namespace PrecisionTrackpad
 
         public AppleButton()
         {
+            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
+                     ControlStyles.OptimizedDoubleBuffer | ControlStyles.SupportsTransparentBackColor, true);
             FlatStyle = FlatStyle.Flat;
             FlatAppearance.BorderSize = 0;
             BackColor = Color.Transparent;
             ForeColor = Color.FromArgb(245, 245, 247);
             Font = new Font("Segoe UI", 9.5f, FontStyle.Regular);
             Cursor = Cursors.Hand;
-            SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
-                     ControlStyles.OptimizedDoubleBuffer | ControlStyles.SupportsTransparentBackColor, true);
         }
 
         protected override void OnMouseEnter(EventArgs e) { _hover = true; Invalidate(); base.OnMouseEnter(e); }
@@ -1779,12 +1779,12 @@ namespace PrecisionTrackpad
 
         public AppleSegmentedControl()
         {
-            Height = 36;
-            Cursor = Cursors.Hand;
-            Font = new Font("Segoe UI", 9f, FontStyle.Regular);
             SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
                      ControlStyles.OptimizedDoubleBuffer | ControlStyles.SupportsTransparentBackColor, true);
             BackColor = Color.Transparent;
+            Height = 36;
+            Cursor = Cursors.Hand;
+            Font = new Font("Segoe UI", 9f, FontStyle.Regular);
         }
 
         protected override void OnMouseDown(MouseEventArgs e)
@@ -1858,11 +1858,11 @@ namespace PrecisionTrackpad
 
         public AppleToggle()
         {
-            Size = new Size(44, 24);
-            Cursor = Cursors.Hand;
-            BackColor = Color.Transparent;
             SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
                      ControlStyles.OptimizedDoubleBuffer | ControlStyles.SupportsTransparentBackColor, true);
+            BackColor = Color.Transparent;
+            Size = new Size(44, 24);
+            Cursor = Cursors.Hand;
         }
 
         protected override void OnClick(EventArgs e)
@@ -1919,11 +1919,11 @@ namespace PrecisionTrackpad
 
         public AppleSlider()
         {
-            Height = 24;
-            Cursor = Cursors.Hand;
-            BackColor = Color.Transparent;
             SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
                      ControlStyles.OptimizedDoubleBuffer | ControlStyles.SupportsTransparentBackColor, true);
+            BackColor = Color.Transparent;
+            Height = 24;
+            Cursor = Cursors.Hand;
         }
 
         protected override void OnMouseDown(MouseEventArgs e)
@@ -2463,6 +2463,7 @@ namespace PrecisionTrackpad
         private Label CreateSectionLabel(string text, int x, int y)
         {
             Label l = new Label();
+            l.UseMnemonic = false;
             l.Text = text;
             l.ForeColor = TextSecondary;
             l.Font = new Font("Segoe UI", 7.8f, FontStyle.Bold);
@@ -2764,10 +2765,34 @@ namespace PrecisionTrackpad
             }
 
             try { SetProcessDPIAware(); } catch { }
+            Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
+            Application.ThreadException += delegate(object s, ThreadExceptionEventArgs e)
+            {
+                LogCrash(e.Exception);
+                MessageBox.Show("Unexpected error: " + e.Exception.Message, "Precision Trackpad", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            };
+            AppDomain.CurrentDomain.UnhandledException += delegate(object s, UnhandledExceptionEventArgs e)
+            {
+                Exception ex = e.ExceptionObject as Exception;
+                if (ex != null) LogCrash(ex);
+            };
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             Application.Run(new MainForm());
             return 0;
+        }
+
+        private static void LogCrash(Exception ex)
+        {
+            try
+            {
+                string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "PrecisionTrackpad");
+                if (!Directory.Exists(dir)) Directory.CreateDirectory(dir);
+                File.AppendAllText(Path.Combine(dir, "error.log"), DateTime.Now.ToString("s") + " " + ex.ToString() + "\r\n\r\n");
+            }
+            catch
+            {
+            }
         }
     }
 }
