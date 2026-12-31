@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="18dp"
+        android:paddingTop="10dp"
+        android:paddingEnd="18dp"
+        android:paddingBottom="24dp">
+
+        <View
+            android:layout_width="40dp"
+            android:layout_height="5dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginBottom="16dp"
+            android:background="@drawable/bg_grabber" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Keyboard &amp; Media"
+            android:textColor="@color/text_primary"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <!-- Type text box -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:orientation="horizontal">
+
+            <EditText
+                android:id="@+id/editSendText"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_pill_btn"
+                android:hint="Type text to send…"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp"
+                android:textColor="@color/text_primary"
+                android:textColorHint="@color/text_secondary"
+                android:textSize="13.5sp" />
+
+            <Button
+                android:id="@+id/btnSendText"
+                android:layout_width="76dp"
+                android:layout_height="44dp"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/bg_primary_btn"
+                android:text="Send"
+                android:textAllCaps="false"
+                android:textColor="#FFFFFFFF"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Basic Keys -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:orientation="horizontal">
+
+            <Button android:id="@+id/btnKeyEsc" style="@style/KeyButton" android:text="Esc" />
+            <Button android:id="@+id/btnKeyTab" style="@style/KeyButton" android:text="Tab" />
+            <Button android:id="@+id/btnKeySpace" style="@style/KeyButton" android:text="Space" />
+            <Button android:id="@+id/btnKeyBackspace" style="@style/KeyButton" android:text="⌫" />
+            <Button android:id="@+id/btnKeyEnter" style="@style/KeyButton" android:text="Return" />
+        </LinearLayout>
+
+        <!-- Arrows -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:orientation="horizontal">
+
+            <Button android:id="@+id/btnArrowLeft" style="@style/KeyButton" android:text="‹" />
+            <Button android:id="@+id/btnArrowUp" style="@style/KeyButton" android:text="↑" />
+            <Button android:id="@+id/btnArrowDown" style="@style/KeyButton" android:text="↓" />
+            <Button android:id="@+id/btnArrowRight" style="@style/KeyButton" android:text="›" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="4dp"
+            android:text="SHORTCUTS"
+            android:textColor="@color/text_secondary"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <Button android:id="@+id/btnCut" style="@style/KeyButton" android:text="Cut" />
+            <Button android:id="@+id/btnCopy" style="@style/KeyButton" android:text="Copy" />
+            <Button android:id="@+id/btnPaste" style="@style/KeyButton" android:text="Paste" />
+            <Button android:id="@+id/btnUndo" style="@style/KeyButton" android:text="Undo" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <Button android:id="@+id/btnSelectAll" style="@style/KeyButton" android:text="All" />
+            <Button android:id="@+id/btnFind" style="@style/KeyButton" android:text="Find" />
+            <Button android:id="@+id/btnNewTab" style="@style/KeyButton" android:text="New Tab" />
+            <Button android:id="@+id/btnCloseTab" style="@style/KeyButton" android:text="Close Tab" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="4dp"
+            android:text="MEDIA &amp; SYSTEM"
+            android:textColor="@color/text_secondary"
+            android:textSize="11sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <Button android:id="@+id/btnPrev" style="@style/KeyButton" android:text="⏮ Prev" />
+            <Button android:id="@+id/btnPlayPause" style="@style/KeyButton" android:text="⏯ Play" />
+            <Button android:id="@+id/btnNext" style="@style/KeyButton" android:text="Next ⏭" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <Button android:id="@+id/btnVolDown" style="@style/KeyButton" android:text="Vol −" />
+            <Button android:id="@+id/btnMute" style="@style/KeyButton" android:text="Mute" />
+            <Button android:id="@+id/btnVolUp" style="@style/KeyButton" android:text="Vol +" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <Button android:id="@+id/btnScreenshot" style="@style/KeyButton" android:text="Snip" />
+            <Button android:id="@+id/btnEmoji" style="@style/KeyButton" android:text="Emoji" />
+            <Button android:id="@+id/btnLock" style="@style/KeyButton" android:text="Lock PC" />
+        </LinearLayout>
+
+    </LinearLayout>
+</ScrollView>

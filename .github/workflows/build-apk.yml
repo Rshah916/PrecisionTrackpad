@@ -1,0 +1,94 @@
+name: Build, Release & Publish Site
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-and-release
+  cancel-in-progress: false
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Build Debug APK
+        working-directory: android-app
+        run: gradle :app:assembleDebug --no-daemon --stacktrace
+
+      - name: Prepare Release Assets
+        run: |
+          mkdir -p release-assets
+          cp android-app/app/build/outputs/apk/debug/app-debug.apk release-assets/PrecisionTrackpad.apk
+          if [ -f windows-receiver/PrecisionTrackpadReceiver.exe ]; then
+            cp windows-receiver/PrecisionTrackpadReceiver.exe release-assets/PrecisionTrackpadReceiver.exe
+          fi
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PrecisionTrackpad-APK
+          path: release-assets/PrecisionTrackpad.apk
+          retention-days: 30
+
+      - name: Publish Latest GitHub Release
+        if: github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Precision Trackpad (Latest)
+          body: |
+            Direct one-click downloads for **Precision Trackpad**:
+            - **PrecisionTrackpad.apk** — Android app
+            - **PrecisionTrackpadReceiver.exe** — Windows companion receiver (Bluetooth RFCOMM)
+          files: release-assets/*
+          make_latest: true
+
+  deploy-pages:
+    if: github.event_name != 'pull_request'
+    needs: build-apk
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: Upload website artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
