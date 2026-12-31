@@ -53,6 +53,7 @@ class MultiTouchGestureEngine(
     private val tapTimeoutMs = 240L
     private val doubleTapWindowMs = 280L
 
+    var clickpadSplitRatio = 0.82f
     private var mode = Mode.IDLE
     private var viewWidth = 1000f
     private var viewHeight = 1600f
@@ -146,7 +147,7 @@ class MultiTouchGestureEngine(
             moveCarryY = 0f
 
             // 1. Check bottom ClickPad physical button zones
-            if (settings.showClickpadButtons && y >= viewHeight * 0.82f) {
+            if (settings.showClickpadButtons && y >= viewHeight * clickpadSplitRatio) {
                 clickpadPointerId = event.getPointerId(0)
                 clickpadButton = if (x < viewWidth * 0.5f) TrackpadProtocol.BTN_LEFT else TrackpadProtocol.BTN_RIGHT
                 mode = Mode.CLICKPAD_BUTTON_HOLD

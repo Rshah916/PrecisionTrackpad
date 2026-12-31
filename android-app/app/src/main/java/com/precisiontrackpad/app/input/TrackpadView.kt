@@ -2,7 +2,10 @@ package com.precisiontrackpad.app.input
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapShader
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.RectF
@@ -25,11 +28,24 @@ class TrackpadView @JvmOverloads constructor(
             invalidate()
         }
 
+    var clickpadSplitRatio: Float = 0.82f
+        set(value) {
+            field = value
+            gestureEngine?.clickpadSplitRatio = value
+            updateZoneRects(width, height)
+            invalidate()
+        }
+
     var gestureEngine: MultiTouchGestureEngine? = null
 
     private val density = resources.displayMetrics.density
 
     private val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val noisePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        alpha = 26
+        isFilterBitmap = false
+    }
+    private var noiseBitmap: Bitmap? = null
     private val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = 0xFF323236.toInt()
         style = Paint.Style.STROKE
@@ -99,19 +115,44 @@ class TrackpadView @JvmOverloads constructor(
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
         gestureEngine?.setViewSize(w, h)
-        val pad = 1f * density
-        surfaceRect.set(pad, pad, w - pad, h - pad)
-        val splitY = h * 0.82f
-        leftZoneRect.set(pad, splitY, w * 0.5f, h - pad)
-        rightZoneRect.set(w * 0.5f, splitY, w - pad, h - pad)
+        updateZoneRects(w, h)
 
         // Subtle Space Black Magic Trackpad anodized surface sheen
         bgPaint.shader = LinearGradient(
             0f, 0f, 0f, h.toFloat(),
-            intArrayOf(0xFF1E1E21.toInt(), 0xFF161618.toInt(), 0xFF121214.toInt()),
+            intArrayOf(0xFF1F1F23.toInt(), 0xFF17171A.toInt(), 0xFF121214.toInt()),
             floatArrayOf(0f, 0.45f, 1f),
             Shader.TileMode.CLAMP
         )
+
+        if (noisePaint.shader == null) {
+            val bmp = createNoiseTile(96)
+            noiseBitmap = bmp
+            noisePaint.shader = BitmapShader(bmp, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT)
+        }
+    }
+
+    private fun createNoiseTile(size: Int): Bitmap {
+        val bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val pixels = IntArray(size * size)
+        var seed = 0x9E3779B9.toInt()
+        for (i in pixels.indices) {
+            seed = seed * 1664525 + 1013904223
+            val v = (seed ushr 24) and 0xFF
+            // Subtle monochrome grain centered around neutral grey
+            val c = 110 + (v % 36)
+            pixels[i] = Color.argb(255, c, c, c)
+        }
+        bmp.setPixels(pixels, 0, size, 0, 0, size, size)
+        return bmp
+    }
+
+    private fun updateZoneRects(w: Int, h: Int) {
+        val pad = 1f * density
+        surfaceRect.set(pad, pad, w - pad, h - pad)
+        val splitY = h * clickpadSplitRatio
+        leftZoneRect.set(pad, splitY, w * 0.5f, h - pad)
+        rightZoneRect.set(w * 0.5f, splitY, w - pad, h - pad)
     }
 
     fun setClickpadButtonState(leftDown: Boolean, rightDown: Boolean) {
@@ -149,10 +190,11 @@ class TrackpadView @JvmOverloads constructor(
     override fun onDraw(canvas: Canvas) {
         val radius = 26f * density
         canvas.drawRoundRect(surfaceRect, radius, radius, bgPaint)
+        canvas.drawRoundRect(surfaceRect, radius, radius, noisePaint)
 
         // Physical ClickPad bottom zones (clean Magic Trackpad style)
         if (showClickpadButtons) {
-            val splitY = height * 0.82f
+            val splitY = height * clickpadSplitRatio
             if (leftButtonDown) {
                 canvas.drawRoundRect(leftZoneRect, 20f * density, 20f * density, zoneActivePaint)
             }

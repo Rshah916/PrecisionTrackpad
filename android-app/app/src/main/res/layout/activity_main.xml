@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/rootContainer"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/bg_dark"
@@ -11,8 +12,9 @@
 
     <!-- Apple-style minimalist status & action header -->
     <LinearLayout
+        android:id="@+id/topHeader"
         android:layout_width="match_parent"
-        android:layout_height="50dp"
+        android:layout_height="52dp"
         android:background="@drawable/bg_dock"
         android:gravity="center_vertical"
         android:orientation="horizontal"
@@ -29,14 +31,14 @@
             android:id="@+id/txtStatus"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
-            android:layout_marginEnd="8dp"
+            android:layout_marginStart="9dp"
+            android:layout_marginEnd="6dp"
             android:layout_weight="1"
             android:ellipsize="end"
             android:maxLines="1"
             android:text="Not connected"
             android:textColor="@color/text_primary"
-            android:textSize="13.5sp"
+            android:textSize="13sp"
             android:textStyle="bold" />
 
         <Button
@@ -44,47 +46,91 @@
             android:layout_width="wrap_content"
             android:layout_height="34dp"
             android:background="@drawable/bg_primary_btn"
-            android:minWidth="84dp"
-            android:paddingStart="15dp"
-            android:paddingEnd="15dp"
+            android:minWidth="76dp"
+            android:paddingStart="13dp"
+            android:paddingEnd="13dp"
             android:text="Connect"
             android:textAllCaps="false"
             android:textColor="#FFFFFFFF"
-            android:textSize="12.5sp"
+            android:textSize="12sp"
             android:textStyle="bold" />
 
-        <Button
-            android:id="@+id/btnKeyboard"
-            android:layout_width="36dp"
+        <ImageButton
+            android:id="@+id/btnUpdateTop"
+            android:layout_width="34dp"
             android:layout_height="34dp"
-            android:layout_marginStart="6dp"
+            android:layout_marginStart="5dp"
             android:background="@drawable/bg_pill_btn"
-            android:text="⌨"
-            android:textColor="@color/text_primary"
-            android:textSize="13.5sp" />
+            android:contentDescription="Check for Updates"
+            android:padding="6.5dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_update" />
 
-        <Button
-            android:id="@+id/btnSettings"
-            android:layout_width="36dp"
+        <ImageButton
+            android:id="@+id/btnRotate"
+            android:layout_width="34dp"
             android:layout_height="34dp"
-            android:layout_marginStart="6dp"
+            android:layout_marginStart="5dp"
             android:background="@drawable/bg_pill_btn"
-            android:text="⚙"
-            android:textColor="@color/text_primary"
-            android:textSize="14.5sp" />
+            android:contentDescription="Rotate Trackpad"
+            android:padding="7dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_rotate" />
+
+        <ImageButton
+            android:id="@+id/btnKeyboard"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:layout_marginStart="5dp"
+            android:background="@drawable/bg_pill_btn"
+            android:contentDescription="Keyboard and Media"
+            android:padding="7dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_keyboard" />
+
+        <ImageButton
+            android:id="@+id/btnSettings"
+            android:layout_width="34dp"
+            android:layout_height="34dp"
+            android:layout_marginStart="5dp"
+            android:background="@drawable/bg_pill_btn"
+            android:contentDescription="Settings"
+            android:padding="7dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_settings" />
     </LinearLayout>
 
-    <!-- Space Black Magic Trackpad Surface -->
-    <com.precisiontrackpad.app.input.TrackpadView
-        android:id="@+id/trackpadView"
+    <!-- Space Black Magic Trackpad Surface + Floating Controls Pill -->
+    <FrameLayout
+        android:id="@+id/padFrame"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="12dp"
-        android:layout_marginBottom="12dp"
-        android:layout_weight="1" />
+        android:layout_marginTop="10dp"
+        android:layout_marginBottom="10dp"
+        android:layout_weight="1">
+
+        <com.precisiontrackpad.app.input.TrackpadView
+            android:id="@+id/trackpadView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+        <ImageButton
+            android:id="@+id/btnFloatingMenu"
+            android:layout_width="40dp"
+            android:layout_height="28dp"
+            android:layout_gravity="top|end"
+            android:layout_margin="12dp"
+            android:background="@drawable/bg_floating_pill"
+            android:contentDescription="Show or Hide Controls"
+            android:padding="5dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_more_bars"
+            android:visibility="gone" />
+    </FrameLayout>
 
     <!-- Floating iOS-style Quick Action Dock -->
     <LinearLayout
+        android:id="@+id/bottomDock"
         android:layout_width="match_parent"
         android:layout_height="52dp"
         android:background="@drawable/bg_dock"
@@ -93,30 +139,45 @@
         android:paddingStart="6dp"
         android:paddingEnd="6dp">
 
-        <Button
+        <ImageButton
             android:id="@+id/btnBack"
             style="@style/QuickBarButton"
-            android:text="‹ Back" />
+            android:contentDescription="Browser Back"
+            android:padding="9dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_back" />
 
-        <Button
+        <ImageButton
             android:id="@+id/btnForward"
             style="@style/QuickBarButton"
-            android:text="Fwd ›" />
+            android:contentDescription="Browser Forward"
+            android:padding="9dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_forward" />
 
-        <Button
+        <ImageButton
             android:id="@+id/btnMiddleClick"
             style="@style/QuickBarButton"
-            android:text="Mid" />
+            android:contentDescription="Middle Click"
+            android:padding="9dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_middle_click" />
 
-        <Button
+        <ImageButton
             android:id="@+id/btnTaskView"
             style="@style/QuickBarButton"
-            android:text="Tasks" />
+            android:contentDescription="Task View"
+            android:padding="9dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_tasks" />
 
-        <Button
+        <ImageButton
             android:id="@+id/btnDesktop"
             style="@style/QuickBarButton"
-            android:text="Home" />
+            android:contentDescription="Show Desktop"
+            android:padding="9dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_desktop" />
     </LinearLayout>
 
 </LinearLayout>

@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.IO;
+using System.Net;
 using System.Net.Sockets;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -2032,18 +2033,25 @@ namespace PrecisionTrackpad
         private Panel _statusPill;
         private Color _dotColor = Color.FromArgb(255, 159, 10);
         private string _pillText = "Starting";
+        private Panel _heroBadge;
         private Label _lblStatus;
         private Label _lblDevice;
         private Label _lblPackets;
-        private Label _lblChannel;
-        private ListBox _logBox;
         private AppleButton _btnToggleServer;
         private AppleButton _btnPause;
+
+        private float _dpiScale = 1f;
+        private int S(int v) { return (int)Math.Round(v * _dpiScale); }
 
         private bool _forceExit;
 
         public MainForm()
         {
+            AutoScaleMode = AutoScaleMode.None;
+            using (Graphics g = CreateGraphics())
+            {
+                _dpiScale = Math.Max(1f, g.DpiX / 96f);
+            }
             _config = AppConfig.Load(AppConfig.DefaultPath);
             _injector = new InputInjector(_config, false);
             _server = new BluetoothRfcommServer(_injector);
@@ -2086,7 +2094,7 @@ namespace PrecisionTrackpad
         private void BuildUi()
         {
             Text = "Precision Trackpad";
-            ClientSize = new Size(520, 620);
+            ClientSize = new Size(S(540), S(640));
             FormBorderStyle = FormBorderStyle.FixedSingle;
             MaximizeBox = false;
             StartPosition = FormStartPosition.CenterScreen;
@@ -2098,40 +2106,41 @@ namespace PrecisionTrackpad
             // Top macOS-style Header
             Label title = new Label();
             title.Text = "Precision Trackpad";
-            title.Font = new Font("Segoe UI", 16f, FontStyle.Bold);
+            title.Font = new Font("Segoe UI", 15f, FontStyle.Bold);
             title.ForeColor = TextPrimary;
-            title.Location = new Point(24, 18);
-            title.AutoSize = true;
+            title.Location = new Point(S(24), S(16));
+            title.Size = new Size(S(330), S(32));
             Controls.Add(title);
 
             Label sub = new Label();
             sub.Text = "Bluetooth Receiver for Windows";
             sub.Font = new Font("Segoe UI", 9f, FontStyle.Regular);
             sub.ForeColor = TextSecondary;
-            sub.Location = new Point(26, 48);
-            sub.AutoSize = true;
+            sub.Location = new Point(S(26), S(48));
+            sub.Size = new Size(S(330), S(20));
             Controls.Add(sub);
 
             _statusPill = new Panel();
-            _statusPill.Size = new Size(124, 28);
-            _statusPill.Location = new Point(372, 26);
+            _statusPill.Size = new Size(S(116), S(28));
+            _statusPill.Location = new Point(S(400), S(24));
             _statusPill.BackColor = Color.Transparent;
             _statusPill.Paint += delegate(object s, PaintEventArgs e)
             {
                 e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
                 Rectangle r = new Rectangle(0, 0, _statusPill.Width - 1, _statusPill.Height - 1);
-                using (GraphicsPath p = AppleGraphics.RoundedRect(r, 13))
+                using (GraphicsPath p = AppleGraphics.RoundedRect(r, S(13)))
                 using (SolidBrush br = new SolidBrush(Color.FromArgb(28, 28, 30)))
                 using (Pen pen = new Pen(Color.FromArgb(56, 56, 58), 1f))
                 {
                     e.Graphics.FillPath(br, p);
                     e.Graphics.DrawPath(pen, p);
                 }
+                int dotD = S(8);
                 using (SolidBrush d = new SolidBrush(_dotColor))
                 {
-                    e.Graphics.FillEllipse(d, 12, 10, 8, 8);
+                    e.Graphics.FillEllipse(d, S(12), (_statusPill.Height - dotD) / 2, dotD, dotD);
                 }
-                Rectangle txtRect = new Rectangle(24, 0, _statusPill.Width - 30, _statusPill.Height);
+                Rectangle txtRect = new Rectangle(S(25), 0, _statusPill.Width - S(30), _statusPill.Height);
                 TextRenderer.DrawText(e.Graphics, _pillText, new Font("Segoe UI", 8.5f, FontStyle.Bold),
                     txtRect, TextPrimary, TextFormatFlags.VerticalCenter | TextFormatFlags.Left);
             };
@@ -2139,13 +2148,13 @@ namespace PrecisionTrackpad
 
             // Apple Segmented Control
             _segmented = new AppleSegmentedControl();
-            _segmented.Location = new Point(24, 80);
-            _segmented.Size = new Size(472, 36);
+            _segmented.Location = new Point(S(24), S(82));
+            _segmented.Size = new Size(S(492), S(36));
             _segmented.OnSelectedChanged = SwitchTab;
             Controls.Add(_segmented);
 
             // Content pages
-            Rectangle pageBounds = new Rectangle(0, 128, 520, 492);
+            Rectangle pageBounds = new Rectangle(0, S(130), S(540), S(510));
 
             _pageOverview = new Panel();
             _pageOverview.Bounds = pageBounds;
@@ -2177,59 +2186,95 @@ namespace PrecisionTrackpad
 
         private void BuildOverviewPage(Panel page)
         {
-            // Hero Status Card
-            AppleCard statusCard = CreateCard(24, 4, 472, 136);
+            // Friendly Hero Status Card
+            AppleCard statusCard = CreateCard(S(24), S(4), S(492), S(118));
             page.Controls.Add(statusCard);
 
-            Label h1 = CreateSectionLabel("CONNECTION", 20, 16);
-            statusCard.Controls.Add(h1);
+            _heroBadge = new Panel();
+            _heroBadge.Location = new Point(S(20), S(24));
+            _heroBadge.Size = new Size(S(52), S(52));
+            _heroBadge.BackColor = Color.Transparent;
+            _heroBadge.Paint += delegate(object s, PaintEventArgs e)
+            {
+                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                Rectangle r = new Rectangle(0, 0, _heroBadge.Width - 1, _heroBadge.Height - 1);
+                Color tint = Color.FromArgb(42, _dotColor.R, _dotColor.G, _dotColor.B);
+                using (SolidBrush br = new SolidBrush(tint))
+                {
+                    e.Graphics.FillEllipse(br, r);
+                }
+                int pad = S(13);
+                Rectangle inner = new Rectangle(pad, pad, _heroBadge.Width - pad * 2, _heroBadge.Height - pad * 2);
+                using (GraphicsPath gp = AppleGraphics.RoundedRect(inner, S(5)))
+                using (Pen pen = new Pen(_dotColor, 2f))
+                {
+                    e.Graphics.DrawPath(pen, gp);
+                }
+                int dot = S(6);
+                using (SolidBrush d = new SolidBrush(_dotColor))
+                {
+                    e.Graphics.FillEllipse(d, (_heroBadge.Width - dot) / 2, (_heroBadge.Height - dot) / 2, dot, dot);
+                }
+            };
+            statusCard.Controls.Add(_heroBadge);
 
             _lblStatus = new Label();
-            _lblStatus.Text = "Starting Bluetooth receiver…";
-            _lblStatus.Font = new Font("Segoe UI", 13.5f, FontStyle.Bold);
+            _lblStatus.Text = "Starting Bluetooth…";
+            _lblStatus.Font = new Font("Segoe UI", 14f, FontStyle.Bold);
             _lblStatus.ForeColor = TextPrimary;
-            _lblStatus.Location = new Point(20, 36);
-            _lblStatus.Size = new Size(432, 28);
+            _lblStatus.AutoEllipsis = true;
+            _lblStatus.Location = new Point(S(86), S(22));
+            _lblStatus.Size = new Size(S(386), S(30));
             statusCard.Controls.Add(_lblStatus);
 
-            AddDivider(statusCard, 20, 74, 432);
-
             _lblDevice = new Label();
-            _lblDevice.Text = "Phone: Not connected";
+            _lblDevice.Text = "Open Precision Trackpad on your phone and tap Connect";
             _lblDevice.ForeColor = TextSecondary;
-            _lblDevice.Font = new Font("Segoe UI", 9f);
-            _lblDevice.Location = new Point(20, 86);
-            _lblDevice.Size = new Size(260, 20);
+            _lblDevice.Font = new Font("Segoe UI", 9.5f);
+            _lblDevice.AutoEllipsis = true;
+            _lblDevice.Location = new Point(S(86), S(54));
+            _lblDevice.Size = new Size(S(386), S(22));
             statusCard.Controls.Add(_lblDevice);
 
             _lblPackets = new Label();
-            _lblPackets.Text = "0 packets";
-            _lblPackets.ForeColor = TextSecondary;
-            _lblPackets.Font = new Font("Segoe UI", 9f);
-            _lblPackets.TextAlign = ContentAlignment.MiddleRight;
-            _lblPackets.Location = new Point(300, 86);
-            _lblPackets.Size = new Size(152, 20);
+            _lblPackets.Text = "Waiting for your Android phone";
+            _lblPackets.ForeColor = TextTertiary;
+            _lblPackets.Font = new Font("Segoe UI", 8.5f);
+            _lblPackets.Location = new Point(S(86), S(82));
+            _lblPackets.Size = new Size(S(386), S(20));
             statusCard.Controls.Add(_lblPackets);
 
-            _lblChannel = new Label();
-            _lblChannel.Text = "UUID  " + Protocol.ServiceUuid;
-            _lblChannel.ForeColor = TextTertiary;
-            _lblChannel.Font = new Font("Consolas", 7.8f);
-            _lblChannel.Location = new Point(20, 108);
-            _lblChannel.Size = new Size(432, 18);
-            statusCard.Controls.Add(_lblChannel);
+            // Friendly Action Pill Buttons
+            _btnPause = new AppleButton();
+            _btnPause.Text = "Pause Input";
+            _btnPause.Font = new Font("Segoe UI", 9.5f, FontStyle.Bold);
+            _btnPause.Location = new Point(S(24), S(138));
+            _btnPause.Size = new Size(S(156), S(40));
+            _btnPause.CornerRadius = S(12);
+            _btnPause.NormalColor = AppleBlue;
+            _btnPause.HoverColor = Color.FromArgb(46, 150, 255);
+            _btnPause.PressedColor = Color.FromArgb(0, 113, 227);
+            _btnPause.BorderColor = Color.Transparent;
+            _btnPause.Click += delegate
+            {
+                _injector.Paused = !_injector.Paused;
+                UpdateButtonLabels();
+            };
+            page.Controls.Add(_btnPause);
 
-            // Action Pill Buttons
+            AppleButton btnHide = new AppleButton();
+            btnHide.Text = "Hide to Tray";
+            btnHide.Location = new Point(S(192), S(138));
+            btnHide.Size = new Size(S(156), S(40));
+            btnHide.CornerRadius = S(12);
+            btnHide.Click += delegate { HideToTray(); };
+            page.Controls.Add(btnHide);
+
             _btnToggleServer = new AppleButton();
-            _btnToggleServer.Text = "Stop Receiver";
-            _btnToggleServer.Font = new Font("Segoe UI", 9.5f, FontStyle.Bold);
-            _btnToggleServer.Location = new Point(24, 156);
-            _btnToggleServer.Size = new Size(152, 40);
-            _btnToggleServer.CornerRadius = 12;
-            _btnToggleServer.NormalColor = AppleBlue;
-            _btnToggleServer.HoverColor = Color.FromArgb(46, 150, 255);
-            _btnToggleServer.PressedColor = Color.FromArgb(0, 113, 227);
-            _btnToggleServer.BorderColor = Color.Transparent;
+            _btnToggleServer.Text = "Turn Off";
+            _btnToggleServer.Location = new Point(S(360), S(138));
+            _btnToggleServer.Size = new Size(S(156), S(40));
+            _btnToggleServer.CornerRadius = S(12);
             _btnToggleServer.Click += delegate
             {
                 if (_server.IsRunning) _server.Stop();
@@ -2238,55 +2283,75 @@ namespace PrecisionTrackpad
             };
             page.Controls.Add(_btnToggleServer);
 
-            _btnPause = new AppleButton();
-            _btnPause.Text = "Pause Input";
-            _btnPause.Location = new Point(188, 156);
-            _btnPause.Size = new Size(148, 40);
-            _btnPause.CornerRadius = 12;
-            _btnPause.Click += delegate
-            {
-                _injector.Paused = !_injector.Paused;
-                UpdateButtonLabels();
-                AppendLog(_injector.Paused ? "Input paused" : "Input resumed");
-            };
-            page.Controls.Add(_btnPause);
-
-            AppleButton btnHide = new AppleButton();
-            btnHide.Text = "Hide to Tray";
-            btnHide.Location = new Point(348, 156);
-            btnHide.Size = new Size(148, 40);
-            btnHide.CornerRadius = 12;
-            btnHide.Click += delegate { HideToTray(); };
-            page.Controls.Add(btnHide);
-
-            // Quick Guide Card
-            AppleCard guideCard = CreateCard(24, 212, 472, 78);
+            // Friendly How to Connect Card
+            page.Controls.Add(CreateSectionLabel("HOW TO CONNECT", S(28), S(196)));
+            AppleCard guideCard = CreateCard(S(24), S(216), S(492), S(126));
             page.Controls.Add(guideCard);
-            guideCard.Controls.Add(CreateSectionLabel("PAIRING WITH PHONE LINK", 20, 12));
 
-            Label tipBody = new Label();
-            tipBody.Text = "Keep Bluetooth ON on both devices, open Precision Trackpad on your\r\nAndroid phone, tap Connect, and select this laptop.";
-            tipBody.ForeColor = TextSecondary;
-            tipBody.Font = new Font("Segoe UI", 9f);
-            tipBody.Location = new Point(20, 32);
-            tipBody.Size = new Size(432, 36);
-            guideCard.Controls.Add(tipBody);
+            AddStepRow(guideCard, S(14), "1", "Keep Bluetooth ON on both your phone and laptop", true);
+            AddStepRow(guideCard, S(52), "2", "Open Precision Trackpad on your Android phone", true);
+            AddStepRow(guideCard, S(90), "3", "Tap Connect and choose this laptop from the list", false);
 
-            // Activity Card
-            page.Controls.Add(CreateSectionLabel("RECENT ACTIVITY", 28, 306));
+            // Friendly Gesture Summary Card
+            page.Controls.Add(CreateSectionLabel("TRACKPAD GESTURES", S(28), S(358)));
+            AppleCard gestureCard = CreateCard(S(24), S(378), S(492), S(116));
+            page.Controls.Add(gestureCard);
 
-            AppleCard logCard = CreateCard(24, 326, 472, 146);
-            page.Controls.Add(logCard);
+            AddGestureHint(gestureCard, S(12), "1 Finger", "Move cursor · Tap to click · Double-tap & hold to drag", true);
+            AddGestureHint(gestureCard, S(38), "2 Fingers", "Smooth scroll · Tap to right-click · Pinch to zoom", true);
+            AddGestureHint(gestureCard, S(64), "3 Fingers", "Swipe up/down for Tasks & Desktop · Left/right for Alt+Tab", true);
+            AddGestureHint(gestureCard, S(90), "4 Fingers", "Swipe left/right to switch Virtual Desktops", false);
+        }
 
-            _logBox = new ListBox();
-            _logBox.Location = new Point(14, 12);
-            _logBox.Size = new Size(444, 122);
-            _logBox.BackColor = CardColor;
-            _logBox.ForeColor = TextSecondary;
-            _logBox.BorderStyle = BorderStyle.None;
-            _logBox.Font = new Font("Consolas", 8.5f);
-            _logBox.IntegralHeight = false;
-            logCard.Controls.Add(_logBox);
+        private void AddStepRow(Panel parent, int y, string num, string text, bool divider)
+        {
+            Panel badge = new Panel();
+            badge.Location = new Point(S(18), y);
+            badge.Size = new Size(S(24), S(24));
+            badge.BackColor = Color.Transparent;
+            badge.Paint += delegate(object s, PaintEventArgs e)
+            {
+                e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+                using (SolidBrush br = new SolidBrush(Color.FromArgb(40, 10, 132, 255)))
+                {
+                    e.Graphics.FillEllipse(br, 0, 0, badge.Width - 1, badge.Height - 1);
+                }
+                TextRenderer.DrawText(e.Graphics, num, new Font("Segoe UI", 8.5f, FontStyle.Bold),
+                    new Rectangle(0, 0, badge.Width, badge.Height), AppleBlue,
+                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+            };
+            parent.Controls.Add(badge);
+
+            Label lbl = new Label();
+            lbl.Text = text;
+            lbl.ForeColor = TextPrimary;
+            lbl.Font = new Font("Segoe UI", 9.2f);
+            lbl.Location = new Point(S(52), y + S(2));
+            lbl.Size = new Size(S(420), S(22));
+            parent.Controls.Add(lbl);
+
+            if (divider) AddDivider(parent, S(52), y + S(31), S(420));
+        }
+
+        private void AddGestureHint(Panel parent, int y, string fingers, string desc, bool divider)
+        {
+            Label f = new Label();
+            f.Text = fingers;
+            f.ForeColor = AppleBlue;
+            f.Font = new Font("Segoe UI", 8.8f, FontStyle.Bold);
+            f.Location = new Point(S(18), y);
+            f.Size = new Size(S(78), S(20));
+            parent.Controls.Add(f);
+
+            Label d = new Label();
+            d.Text = desc;
+            d.ForeColor = TextSecondary;
+            d.Font = new Font("Segoe UI", 8.8f);
+            d.Location = new Point(S(98), y);
+            d.Size = new Size(S(376), S(20));
+            parent.Controls.Add(d);
+
+            if (divider) AddDivider(parent, S(18), y + S(22), S(456));
         }
 
         private void BuildGesturesPage(Panel page)
@@ -2298,10 +2363,10 @@ namespace PrecisionTrackpad
             scroll.BackColor = BgColor;
             page.Controls.Add(scroll);
 
-            AppleCard group = CreateCard(24, 4, 456, 514);
+            AppleCard group = CreateCard(S(24), S(4), S(472), S(546));
             scroll.Controls.Add(group);
 
-            int y = 12;
+            int y = S(12);
             y = AddGestureRow(group, y, "2-Finger Tap", _config.ActTap2, delegate(string v) { _config.ActTap2 = v; SaveCfg(); }, true);
             y = AddGestureRow(group, y, "3-Finger Tap", _config.ActTap3, delegate(string v) { _config.ActTap3 = v; SaveCfg(); }, true);
             y = AddGestureRow(group, y, "4-Finger Tap", _config.ActTap4, delegate(string v) { _config.ActTap4 = v; SaveCfg(); }, true);
@@ -2321,8 +2386,8 @@ namespace PrecisionTrackpad
             note.Text = "With Continuous 3-Finger Alt+Tab enabled in Settings, horizontal\r\n3-finger swipes open the live Windows app switcher overlay.";
             note.ForeColor = TextSecondary;
             note.Font = new Font("Segoe UI", 8.5f);
-            note.Location = new Point(28, 526);
-            note.Size = new Size(444, 40);
+            note.Location = new Point(S(28), S(558));
+            note.Size = new Size(S(460), S(42));
             scroll.Controls.Add(note);
         }
 
@@ -2332,8 +2397,8 @@ namespace PrecisionTrackpad
             lbl.Text = label;
             lbl.ForeColor = TextPrimary;
             lbl.Font = new Font("Segoe UI", 9.2f);
-            lbl.Location = new Point(18, y + 4);
-            lbl.Size = new Size(176, 22);
+            lbl.Location = new Point(S(18), y + S(4));
+            lbl.Size = new Size(S(182), S(24));
             parent.Controls.Add(lbl);
 
             ComboBox cb = new ComboBox();
@@ -2341,8 +2406,8 @@ namespace PrecisionTrackpad
             cb.FlatStyle = FlatStyle.Flat;
             cb.BackColor = Color.FromArgb(44, 44, 46);
             cb.ForeColor = TextPrimary;
-            cb.Location = new Point(200, y);
-            cb.Size = new Size(238, 26);
+            cb.Location = new Point(S(204), y);
+            cb.Size = new Size(S(250), S(28));
             cb.Items.AddRange(GestureActions.All);
             int idx = Array.IndexOf(GestureActions.All, current);
             cb.SelectedIndex = idx >= 0 ? idx : 0;
@@ -2352,26 +2417,33 @@ namespace PrecisionTrackpad
             };
             parent.Controls.Add(cb);
 
-            if (divider) AddDivider(parent, 18, y + 32, 420);
-            return y + 36;
+            if (divider) AddDivider(parent, S(18), y + S(34), S(436));
+            return y + S(38);
         }
 
         private void BuildSettingsPage(Panel page)
         {
-            page.Controls.Add(CreateSectionLabel("TRACKING & SCROLL", 28, 0));
-            AppleCard sliderCard = CreateCard(24, 18, 472, 168);
-            page.Controls.Add(sliderCard);
+            Panel scroll = new Panel();
+            scroll.Location = new Point(0, 0);
+            scroll.Size = new Size(page.Width, page.Height);
+            scroll.AutoScroll = true;
+            scroll.BackColor = BgColor;
+            page.Controls.Add(scroll);
 
-            int y = 14;
+            scroll.Controls.Add(CreateSectionLabel("TRACKING & SCROLL", S(28), 0));
+            AppleCard sliderCard = CreateCard(S(24), S(20), S(472), S(174));
+            scroll.Controls.Add(sliderCard);
+
+            int y = S(14);
             y = AddSliderRow(sliderCard, y, "Cursor Speed", _config.CursorSpeed, 30, 300, delegate(double v) { _config.CursorSpeed = v; SaveCfg(); }, true);
             y = AddSliderRow(sliderCard, y, "Scroll Speed", _config.ScrollSpeed, 30, 300, delegate(double v) { _config.ScrollSpeed = v; SaveCfg(); }, true);
             AddSliderRow(sliderCard, y, "Pinch Zoom Speed", _config.ZoomSpeed, 30, 300, delegate(double v) { _config.ZoomSpeed = v; SaveCfg(); }, false);
 
-            page.Controls.Add(CreateSectionLabel("BEHAVIOR", 28, 200));
-            AppleCard toggleCard = CreateCard(24, 218, 472, 256);
-            page.Controls.Add(toggleCard);
+            scroll.Controls.Add(CreateSectionLabel("BEHAVIOR", S(28), S(208)));
+            AppleCard toggleCard = CreateCard(S(24), S(228), S(472), S(264));
+            scroll.Controls.Add(toggleCard);
 
-            int ty = 8;
+            int ty = S(8);
             ty = AddToggleRow(toggleCard, ty, "Pointer acceleration", _config.PointerAcceleration, delegate(bool b) { _config.PointerAcceleration = b; SaveCfg(); }, true);
             ty = AddToggleRow(toggleCard, ty, "Natural scrolling", _config.NaturalScroll, delegate(bool b) { _config.NaturalScroll = b; SaveCfg(); }, true);
             ty = AddToggleRow(toggleCard, ty, "Continuous 3-finger Alt+Tab", _config.ContinuousAltTab, delegate(bool b) { _config.ContinuousAltTab = b; SaveCfg(); }, true);
@@ -2384,6 +2456,179 @@ namespace PrecisionTrackpad
                 UpdateAutoStartRegistry(b);
                 SaveCfg();
             }, false);
+
+            scroll.Controls.Add(CreateSectionLabel("SOFTWARE UPDATE", S(28), S(506)));
+            AppleCard updateCard = CreateCard(S(24), S(526), S(472), S(74));
+            scroll.Controls.Add(updateCard);
+
+            Label verLbl = new Label();
+            verLbl.Text = "Version 1.1.0";
+            verLbl.ForeColor = TextPrimary;
+            verLbl.Font = new Font("Segoe UI", 9.8f, FontStyle.Bold);
+            verLbl.Location = new Point(S(20), S(14));
+            verLbl.Size = new Size(S(260), S(22));
+            updateCard.Controls.Add(verLbl);
+
+            Label updStatusLbl = new Label();
+            updStatusLbl.Text = "Check GitHub for the latest receiver";
+            updStatusLbl.ForeColor = TextSecondary;
+            updStatusLbl.Font = new Font("Segoe UI", 8.5f);
+            updStatusLbl.AutoEllipsis = true;
+            updStatusLbl.Location = new Point(S(20), S(38));
+            updStatusLbl.Size = new Size(S(286), S(20));
+            updateCard.Controls.Add(updStatusLbl);
+
+            AppleButton btnUpdate = new AppleButton();
+            btnUpdate.Text = "Check";
+            btnUpdate.Font = new Font("Segoe UI", 9f, FontStyle.Bold);
+            btnUpdate.Location = new Point(S(318), S(19));
+            btnUpdate.Size = new Size(S(134), S(36));
+            btnUpdate.CornerRadius = S(10);
+            btnUpdate.NormalColor = AppleBlue;
+            btnUpdate.HoverColor = Color.FromArgb(46, 150, 255);
+            btnUpdate.PressedColor = Color.FromArgb(0, 113, 227);
+            btnUpdate.BorderColor = Color.Transparent;
+            btnUpdate.Click += delegate
+            {
+                if (btnUpdate.Text == "Update Now")
+                {
+                    DownloadAndApplySelfUpdate(updStatusLbl, btnUpdate);
+                }
+                else
+                {
+                    CheckForWindowsUpdate(updStatusLbl, btnUpdate);
+                }
+            };
+            updateCard.Controls.Add(btnUpdate);
+
+            Panel spacer = new Panel();
+            spacer.Location = new Point(0, S(608));
+            spacer.Size = new Size(S(10), S(16));
+            scroll.Controls.Add(spacer);
+        }
+
+        private void CheckForWindowsUpdate(Label statusLbl, AppleButton btn)
+        {
+            btn.Enabled = false;
+            statusLbl.Text = "Checking GitHub…";
+            ThreadPool.QueueUserWorkItem(delegate
+            {
+                try
+                {
+                    ServicePointManager.SecurityProtocol = (SecurityProtocolType)3072; // TLS 1.2
+                    HttpWebRequest req = (HttpWebRequest)WebRequest.Create(
+                        "https://api.github.com/repos/Rshah916/PrecisionTrackpad/releases/latest");
+                    req.UserAgent = "PrecisionTrackpad-Windows";
+                    req.Accept = "application/vnd.github+json";
+                    req.Timeout = 7000;
+                    using (HttpWebResponse resp = (HttpWebResponse)req.GetResponse())
+                    using (StreamReader sr = new StreamReader(resp.GetResponseStream(), Encoding.UTF8))
+                    {
+                        string json = sr.ReadToEnd();
+                        DateTime localUtc = File.GetLastWriteTimeUtc(Application.ExecutablePath);
+                        bool hasNewer = false;
+                        int idx = json.IndexOf("PrecisionTrackpadReceiver.exe", StringComparison.OrdinalIgnoreCase);
+                        if (idx >= 0)
+                        {
+                            int uIdx = json.IndexOf("\"updated_at\":\"", idx, StringComparison.OrdinalIgnoreCase);
+                            if (uIdx > 0)
+                            {
+                                uIdx += 14;
+                                int endIdx = json.IndexOf('"', uIdx);
+                                if (endIdx > uIdx)
+                                {
+                                    string iso = json.Substring(uIdx, endIdx - uIdx);
+                                    DateTime remoteUtc;
+                                    if (DateTime.TryParse(iso, null, System.Globalization.DateTimeStyles.AdjustToUniversal, out remoteUtc))
+                                    {
+                                        hasNewer = remoteUtc > localUtc.AddMinutes(2);
+                                    }
+                                }
+                            }
+                        }
+                        Ui(delegate
+                        {
+                            btn.Enabled = true;
+                            btn.Text = "Update Now";
+                            statusLbl.Text = hasNewer
+                                ? "Newer version available on GitHub!"
+                                : "You're up to date · Tap to reinstall";
+                        });
+                    }
+                }
+                catch
+                {
+                    Ui(delegate
+                    {
+                        btn.Enabled = true;
+                        btn.Text = "Update Now";
+                        statusLbl.Text = "Check failed · Tap to download latest";
+                    });
+                }
+            });
+        }
+
+        private void DownloadAndApplySelfUpdate(Label statusLbl, AppleButton btn)
+        {
+            btn.Enabled = false;
+            statusLbl.Text = "Downloading update…";
+            ThreadPool.QueueUserWorkItem(delegate
+            {
+                try
+                {
+                    ServicePointManager.SecurityProtocol = (SecurityProtocolType)3072; // TLS 1.2
+                    string tempExe = Path.Combine(Path.GetTempPath(), "PrecisionTrackpadReceiver_update.exe");
+                    using (WebClient wc = new WebClient())
+                    {
+                        wc.Headers.Add("User-Agent", "PrecisionTrackpad-Windows");
+                        wc.DownloadFile(
+                            "https://github.com/Rshah916/PrecisionTrackpad/releases/download/latest/PrecisionTrackpadReceiver.exe",
+                            tempExe);
+                    }
+                    FileInfo fi = new FileInfo(tempExe);
+                    if (!fi.Exists || fi.Length < 20000)
+                    {
+                        throw new Exception("Downloaded file is invalid.");
+                    }
+
+                    string targetExe = Application.ExecutablePath;
+                    string pid = Process.GetCurrentProcess().Id.ToString();
+                    string batPath = Path.Combine(Path.GetTempPath(), "pt_apply_update.bat");
+                    string bat = "@echo off\r\n" +
+                                 ":wait\r\n" +
+                                 "tasklist /FI \"PID eq " + pid + "\" 2>NUL | find /I \"" + pid + "\" >NUL\r\n" +
+                                 "if not errorlevel 1 (\r\n" +
+                                 "  timeout /t 1 /nobreak >NUL\r\n" +
+                                 "  goto wait\r\n" +
+                                 ")\r\n" +
+                                 "copy /Y \"" + tempExe + "\" \"" + targetExe + "\" >NUL\r\n" +
+                                 "del \"" + tempExe + "\" >NUL\r\n" +
+                                 "start \"\" \"" + targetExe + "\"\r\n" +
+                                 "del \"%~f0\"\r\n";
+                    File.WriteAllText(batPath, bat, Encoding.ASCII);
+
+                    Ui(delegate
+                    {
+                        statusLbl.Text = "Restarting with new version…";
+                        ProcessStartInfo psi = new ProcessStartInfo();
+                        psi.FileName = "cmd.exe";
+                        psi.Arguments = "/c \"" + batPath + "\"";
+                        psi.WindowStyle = ProcessWindowStyle.Hidden;
+                        psi.CreateNoWindow = true;
+                        Process.Start(psi);
+                        _forceExit = true;
+                        Close();
+                    });
+                }
+                catch (Exception ex)
+                {
+                    Ui(delegate
+                    {
+                        btn.Enabled = true;
+                        statusLbl.Text = "Update failed: " + ex.Message;
+                    });
+                }
+            });
         }
 
         private int AddSliderRow(Panel parent, int y, string label, double val, int minPct, int maxPct, Action<double> setter, bool divider)
@@ -2391,8 +2636,8 @@ namespace PrecisionTrackpad
             Label lbl = new Label();
             lbl.Text = label;
             lbl.ForeColor = TextPrimary;
-            lbl.Location = new Point(20, y);
-            lbl.Size = new Size(180, 20);
+            lbl.Location = new Point(S(20), y);
+            lbl.Size = new Size(S(220), S(22));
             parent.Controls.Add(lbl);
 
             Label valLbl = new Label();
@@ -2400,16 +2645,16 @@ namespace PrecisionTrackpad
             valLbl.ForeColor = AppleBlue;
             valLbl.Font = new Font("Segoe UI", 9.2f, FontStyle.Bold);
             valLbl.TextAlign = ContentAlignment.MiddleRight;
-            valLbl.Location = new Point(386, y);
-            valLbl.Size = new Size(66, 20);
+            valLbl.Location = new Point(S(400), y);
+            valLbl.Size = new Size(S(72), S(22));
             parent.Controls.Add(valLbl);
 
             AppleSlider sl = new AppleSlider();
             sl.Minimum = minPct;
             sl.Maximum = maxPct;
             sl.Value = Math.Max(minPct, Math.Min(maxPct, (int)Math.Round(val * 100.0)));
-            sl.Location = new Point(16, y + 20);
-            sl.Size = new Size(440, 24);
+            sl.Location = new Point(S(16), y + S(22));
+            sl.Size = new Size(S(460), S(24));
             sl.OnValueChanged = delegate(int iv)
             {
                 double v = iv / 100.0;
@@ -2418,8 +2663,8 @@ namespace PrecisionTrackpad
             };
             parent.Controls.Add(sl);
 
-            if (divider) AddDivider(parent, 20, y + 48, 432);
-            return y + 54;
+            if (divider) AddDivider(parent, S(20), y + S(50), S(452));
+            return y + S(56);
         }
 
         private int AddToggleRow(Panel parent, int y, string text, bool initial, Action<bool> setter, bool divider)
@@ -2428,18 +2673,19 @@ namespace PrecisionTrackpad
             lbl.Text = text;
             lbl.ForeColor = TextPrimary;
             lbl.Font = new Font("Segoe UI", 9.5f);
-            lbl.Location = new Point(20, y + 5);
-            lbl.Size = new Size(370, 22);
+            lbl.Location = new Point(S(20), y + S(6));
+            lbl.Size = new Size(S(380), S(24));
             parent.Controls.Add(lbl);
 
             AppleToggle tg = new AppleToggle();
             tg.Checked = initial;
-            tg.Location = new Point(408, y + 4);
+            tg.Size = new Size(S(44), S(24));
+            tg.Location = new Point(S(426), y + S(5));
             tg.OnChanged = setter;
             parent.Controls.Add(tg);
 
-            if (divider) AddDivider(parent, 20, y + 33, 432);
-            return y + 35;
+            if (divider) AddDivider(parent, S(20), y + S(34), S(452));
+            return y + S(36);
         }
 
         private AppleCard CreateCard(int x, int y, int w, int h)
@@ -2447,6 +2693,7 @@ namespace PrecisionTrackpad
             AppleCard c = new AppleCard();
             c.Location = new Point(x, y);
             c.Size = new Size(w, h);
+            c.CornerRadius = S(14);
             c.FillColor = CardColor;
             return c;
         }
@@ -2468,7 +2715,7 @@ namespace PrecisionTrackpad
             l.ForeColor = TextSecondary;
             l.Font = new Font("Segoe UI", 7.8f, FontStyle.Bold);
             l.Location = new Point(x, y);
-            l.AutoSize = true;
+            l.Size = new Size(S(360), S(18));
             return l;
         }
 
@@ -2513,10 +2760,12 @@ namespace PrecisionTrackpad
             {
                 Ui(delegate
                 {
-                    _lblStatus.Text = status;
+                    _lblStatus.Text = active ? "Ready to Connect" : "Bluetooth Unavailable";
+                    _lblDevice.Text = active ? "Open Precision Trackpad on your phone and tap Connect" : status;
                     _dotColor = active ? AppleOrange : AppleRed;
-                    _pillText = active ? "Waiting" : "Offline";
+                    _pillText = active ? "Ready" : "Offline";
                     _statusPill.Invalidate();
+                    _heroBadge.Invalidate();
                     UpdateButtonLabels();
                 });
             };
@@ -2524,51 +2773,46 @@ namespace PrecisionTrackpad
             {
                 Ui(delegate
                 {
-                    _lblStatus.Text = "Connected to Phone";
-                    _lblDevice.Text = "Phone: " + name;
+                    _lblStatus.Text = "Connected to " + name;
+                    _lblDevice.Text = "Your phone is controlling this laptop";
                     _dotColor = AppleGreen;
                     _pillText = "Connected";
                     _statusPill.Invalidate();
+                    _heroBadge.Invalidate();
                 });
             };
             _server.OnClientDisconnected = delegate
             {
                 Ui(delegate
                 {
-                    _lblDevice.Text = "Phone: Not connected";
+                    _lblStatus.Text = "Ready to Connect";
+                    _lblDevice.Text = "Open Precision Trackpad on your phone and tap Connect";
+                    _lblPackets.Text = "Waiting for your Android phone";
                     _dotColor = AppleOrange;
-                    _pillText = "Waiting";
+                    _pillText = "Ready";
                     _statusPill.Invalidate();
+                    _heroBadge.Invalidate();
                 });
             };
             _server.OnStats = delegate(long count)
             {
                 Ui(delegate
                 {
-                    _lblPackets.Text = count.ToString("N0") + " packets";
+                    _lblPackets.Text = count.ToString("N0") + " gestures received";
                 });
             };
         }
 
         private void UpdateButtonLabels()
         {
-            if (_btnToggleServer != null) _btnToggleServer.Text = _server.IsRunning ? "Stop Receiver" : "Start Receiver";
+            if (_btnToggleServer != null) _btnToggleServer.Text = _server.IsRunning ? "Turn Off" : "Turn On";
             if (_btnPause != null) _btnPause.Text = _injector.Paused ? "Resume Input" : "Pause Input";
-            if (_trayToggleItem != null) _trayToggleItem.Text = _server.IsRunning ? "Stop Receiver" : "Start Receiver";
+            if (_trayToggleItem != null) _trayToggleItem.Text = _server.IsRunning ? "Turn Off Receiver" : "Turn On Receiver";
             if (_trayPauseItem != null) _trayPauseItem.Text = _injector.Paused ? "Resume Input" : "Pause Input";
         }
 
         private void AppendLog(string msg)
         {
-            Ui(delegate
-            {
-                string line = DateTime.Now.ToString("HH:mm:ss") + "  " + msg;
-                _logBox.Items.Insert(0, line);
-                while (_logBox.Items.Count > 120)
-                {
-                    _logBox.Items.RemoveAt(_logBox.Items.Count - 1);
-                }
-            });
         }
 
         private void Ui(Action a)

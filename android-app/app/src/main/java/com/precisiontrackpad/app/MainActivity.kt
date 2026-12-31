@@ -5,7 +5,10 @@ import android.annotation.SuppressLint
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothDevice
 import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
+import android.content.res.Configuration
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.VibrationEffect
@@ -14,6 +17,7 @@ import android.os.VibratorManager
 import android.view.HapticFeedbackConstants
 import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.ArrayAdapter
 import android.widget.Button
@@ -25,6 +29,15 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+import java.text.SimpleDateFormat
+import java.util.Locale
+import java.util.TimeZone
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.switchmaterial.SwitchMaterial
 import com.precisiontrackpad.app.bluetooth.BluetoothTrackpadClient
@@ -43,6 +56,7 @@ class MainActivity : AppCompatActivity(),
     private lateinit var gestureEngine: MultiTouchGestureEngine
     private var vibrator: Vibrator? = null
     private var autoReconnectAttempted = false
+    private var barsVisibleInLandscape = false
 
     private val btPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -77,7 +91,42 @@ class MainActivity : AppCompatActivity(),
 
         applyKeepScreenOn()
         setupToolbar()
+        applyOrientationLayout(resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE)
         updateConnectionUi(BluetoothTrackpadClient.State.DISCONNECTED, null, "Tap Connect to choose your laptop")
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        barsVisibleInLandscape = false
+        applyOrientationLayout(newConfig.orientation == Configuration.ORIENTATION_LANDSCAPE)
+    }
+
+    private fun applyOrientationLayout(isLandscape: Boolean) {
+        val density = resources.displayMetrics.density
+        val showBars = !isLandscape || barsVisibleInLandscape
+
+        val pad = ((if (isLandscape && !showBars) 4f else if (isLandscape) 6f else 12f) * density).toInt()
+        binding.rootContainer.setPadding(pad, pad, pad, pad)
+
+        binding.topHeader.visibility = if (showBars) View.VISIBLE else View.GONE
+        binding.bottomDock.visibility = if (showBars) View.VISIBLE else View.GONE
+        binding.btnFloatingMenu.visibility = if (isLandscape) View.VISIBLE else View.GONE
+
+        val padParams = binding.padFrame.layoutParams as ViewGroup.MarginLayoutParams
+        val vMargin = if (showBars) (10f * density).toInt() else 0
+        padParams.topMargin = if (showBars) vMargin else 0
+        padParams.bottomMargin = if (showBars) vMargin else 0
+        binding.padFrame.layoutParams = padParams
+
+        binding.trackpadView.clickpadSplitRatio = if (isLandscape) 0.85f else 0.82f
+
+        val controller = WindowCompat.getInsetsController(window, window.decorView)
+        if (isLandscape) {
+            controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            controller.hide(WindowInsetsCompat.Type.systemBars())
+        } else {
+            controller.show(WindowInsetsCompat.Type.systemBars())
+        }
     }
 
     override fun onResume() {
@@ -109,6 +158,27 @@ class MainActivity : AppCompatActivity(),
             } else {
                 ensureBluetoothAndPickDevice()
             }
+        }
+
+        binding.btnUpdateTop.setOnClickListener {
+            openSettingsSheet(scrollToUpdates = true)
+            onHaptic(MultiTouchGestureEngine.HapticKind.TAP)
+        }
+
+        binding.btnFloatingMenu.setOnClickListener {
+            barsVisibleInLandscape = !barsVisibleInLandscape
+            applyOrientationLayout(resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE)
+            onHaptic(MultiTouchGestureEngine.HapticKind.TAP)
+        }
+
+        binding.btnRotate.setOnClickListener {
+            val isLandscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+            requestedOrientation = if (isLandscape) {
+                ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+            } else {
+                ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+            }
+            onHaptic(MultiTouchGestureEngine.HapticKind.TAP)
         }
 
         binding.btnKeyboard.setOnClickListener { openKeyboardMediaSheet() }
@@ -197,6 +267,11 @@ class MainActivity : AppCompatActivity(),
             }
         }
 
+        if (scrollToUpdates) {
+            checkForAppUpdate(txtUpd, btnUpd, pkgInfo?.lastUpdateTime ?: 0L)
+            view.post { (view as? android.widget.ScrollView)?.fullScroll(View.FOCUS_DOWN) }
+        }
+
         dialog.show()
     }
 
@@ -249,10 +324,15 @@ class MainActivity : AppCompatActivity(),
         view.findViewById<Button>(R.id.btnEmoji).setOnClickListener { sendQuickMedia(TrackpadProtocol.MEDIA_EMOJI) }
         view.findViewById<Button>(R.id.btnLock).setOnClickListener { sendQuickMedia(TrackpadProtocol.MEDIA_LOCK) }
 
+        if (scrollToUpdates) {
+            checkForAppUpdate(txtUpd, btnUpd, pkgInfo?.lastUpdateTime ?: 0L)
+            view.post { (view as? android.widget.ScrollView)?.fullScroll(View.FOCUS_DOWN) }
+        }
+
         dialog.show()
     }
 
-    private fun openSettingsSheet() {
+    private fun openSettingsSheet(scrollToUpdates: Boolean = false) {
         val dialog = BottomSheetDialog(this, R.style.Theme_PrecisionTrackpad_BottomSheet)
         val view = LayoutInflater.from(this).inflate(R.layout.sheet_settings, null)
         dialog.setContentView(view)
@@ -283,7 +363,94 @@ class MainActivity : AppCompatActivity(),
         }
         bindSwitch(view, R.id.swAutoReconnect, settings.autoReconnect) { settings.autoReconnect = it }
 
+        val txtVer = view.findViewById<TextView>(R.id.txtAppVersion)
+        val txtUpd = view.findViewById<TextView>(R.id.txtUpdateStatus)
+        val btnUpd = view.findViewById<Button>(R.id.btnCheckUpdate)
+        val pkgInfo = try {
+            packageManager.getPackageInfo(packageName, 0)
+        } catch (_: Exception) {
+            null
+        }
+        txtVer.text = "Version ${pkgInfo?.versionName ?: "1.1.0"}"
+        btnUpd.setOnClickListener {
+            if (btnUpd.text == "Download") {
+                openApkDownload()
+            } else {
+                checkForAppUpdate(txtUpd, btnUpd, pkgInfo?.lastUpdateTime ?: 0L)
+            }
+        }
+
+        if (scrollToUpdates) {
+            checkForAppUpdate(txtUpd, btnUpd, pkgInfo?.lastUpdateTime ?: 0L)
+            view.post { (view as? android.widget.ScrollView)?.fullScroll(View.FOCUS_DOWN) }
+        }
+
         dialog.show()
+    }
+
+    private fun checkForAppUpdate(statusView: TextView, btn: Button, installedTimeMs: Long) {
+        btn.isEnabled = false
+        statusView.text = "Checking for updates…"
+        Thread {
+            try {
+                val url = URL("https://api.github.com/repos/Rshah916/PrecisionTrackpad/releases/latest")
+                val conn = (url.openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 7000
+                    readTimeout = 7000
+                    setRequestProperty("Accept", "application/vnd.github+json")
+                    setRequestProperty("User-Agent", "PrecisionTrackpad-Android")
+                }
+                val code = conn.responseCode
+                if (code != 200) throw Exception("HTTP $code")
+                val body = conn.inputStream.bufferedReader().use { it.readText() }
+                val json = JSONObject(body)
+                val assets = json.optJSONArray("assets")
+                var apkUpdatedMs = 0L
+                var apkSizeMb = ""
+                if (assets != null) {
+                    for (i in 0 until assets.length()) {
+                        val a = assets.getJSONObject(i)
+                        if (a.optString("name") == "PrecisionTrackpad.apk") {
+                            val iso = a.optString("updated_at")
+                            val fmt = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US).apply {
+                                timeZone = TimeZone.getTimeZone("UTC")
+                            }
+                            apkUpdatedMs = fmt.parse(iso)?.time ?: 0L
+                            apkSizeMb = String.format(Locale.US, "%.1f MB", a.optLong("size") / 1048576.0)
+                            break
+                        }
+                    }
+                }
+                runOnUiThread {
+                    btn.isEnabled = true
+                    if (apkUpdatedMs > installedTimeMs + 120_000L) {
+                        statusView.text = "New update ready ($apkSizeMb)"
+                        btn.text = "Download"
+                    } else {
+                        statusView.text = "You're up to date · Tap to re-download ($apkSizeMb)"
+                        btn.text = "Download"
+                    }
+                }
+            } catch (_: Exception) {
+                runOnUiThread {
+                    btn.isEnabled = true
+                    statusView.text = "Couldn't check · Tap to open download"
+                    btn.text = "Download"
+                }
+            }
+        }.start()
+    }
+
+    private fun openApkDownload() {
+        try {
+            val intent = Intent(
+                Intent.ACTION_VIEW,
+                Uri.parse("https://github.com/Rshah916/PrecisionTrackpad/releases/download/latest/PrecisionTrackpad.apk")
+            )
+            startActivity(intent)
+        } catch (_: Exception) {
+            Toast.makeText(this, "Open https://rshah916.github.io/PrecisionTrackpad/ in your browser.", Toast.LENGTH_LONG).show()
+        }
     }
 
     private fun bindSeek(root: View, seekId: Int, valId: Int, initial: Float, onSave: (Float) -> Unit) {

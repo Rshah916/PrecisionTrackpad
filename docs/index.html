@@ -3,194 +3,276 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Precision Trackpad — Download</title>
-  <meta name="description" content="Turn your Android phone into a full Windows Precision Touchpad connected via Bluetooth." />
+  <title>Precision Trackpad — Your Phone, Reimagined</title>
+  <meta name="description" content="Turn your Android phone into a Space Black Windows Precision Touchpad over Bluetooth." />
   <style>
     :root {
       --bg: #000000;
-      --surface: #1c1c1e;
-      --surface-2: #2c2c2e;
-      --border: #323236;
-      --accent: #0a84ff;
-      --accent-dark: #0071e3;
+      --bg-elevated: #0d0d0f;
+      --card: rgba(28, 28, 30, 0.78);
+      --card-solid: #1c1c1e;
+      --card-2: #2c2c2e;
+      --border: rgba(255, 255, 255, 0.10);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --blue: #0a84ff;
+      --blue-glow: rgba(10, 132, 255, 0.35);
       --green: #30d158;
       --text: #f5f5f7;
       --muted: #98989d;
-      --radius: 20px;
+      --dim: #636366;
+      --radius: 22px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
-    html, body {
+    html {
+      scroll-behavior: smooth;
       background: var(--bg);
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      line-height: 1.55;
-      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Inter, sans-serif;
+      -webkit-font-smoothing: antialiased;
     }
 
     body {
-      background-image:
-        radial-gradient(circle at 50% -10%, rgba(10, 132, 255, 0.16), transparent 48%);
+      background: var(--bg);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.5;
     }
 
-    .container {
-      max-width: 920px;
+    /* Ambient Apple-style top radial glow */
+    .ambient {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse 70% 42% at 50% -5%, rgba(10, 132, 255, 0.22), transparent 70%),
+        radial-gradient(ellipse 45% 30% at 80% 15%, rgba(48, 209, 88, 0.08), transparent 70%);
+    }
+
+    /* Sticky frosted-glass nav */
+    .nav-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      background: rgba(10, 10, 12, 0.72);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    nav {
+      max-width: 1020px;
       margin: 0 auto;
-      padding: 28px 20px 64px;
-    }
-
-    /* Header */
-    header {
+      padding: 12px 22px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding-bottom: 36px;
+      gap: 16px;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       font-weight: 700;
-      font-size: 1.05rem;
-      letter-spacing: -0.01em;
+      font-size: 0.98rem;
+      letter-spacing: -0.015em;
+      color: var(--text);
+      text-decoration: none;
     }
 
-    .logo {
-      width: 38px;
-      height: 38px;
-      border-radius: 11px;
-      background: #162133;
-      border: 1.5px solid var(--accent);
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: linear-gradient(180deg, #252529, #161618);
+      border: 1px solid rgba(255, 255, 255, 0.16);
       display: grid;
       place-items: center;
-      box-shadow: 0 0 22px rgba(74, 158, 255, 0.25);
+      box-shadow: 0 4px 16px rgba(10, 132, 255, 0.22);
     }
 
-    .badge {
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-size: 0.85rem;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 500;
+      transition: color 0.15s ease;
+    }
+
+    .nav-links a:hover { color: var(--text); }
+
+    .nav-pill {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      padding: 6px 12px;
+      gap: 6px;
+      padding: 6px 13px;
       border-radius: 999px;
-      background: var(--surface);
+      background: rgba(255, 255, 255, 0.06);
       border: 1px solid var(--border);
-      color: var(--muted);
-      font-size: 0.78rem;
-      font-weight: 600;
+      color: var(--text) !important;
+      font-size: 0.8rem;
+      font-weight: 600 !important;
     }
 
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--green);
-      box-shadow: 0 0 10px var(--green);
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 46px 22px 84px;
     }
 
     /* Hero */
     .hero {
       text-align: center;
-      padding: 18px 0 36px;
+      margin-bottom: 44px;
     }
 
-    .pill {
+    .eyebrow {
       display: inline-flex;
       align-items: center;
       gap: 8px;
       padding: 6px 14px;
       border-radius: 999px;
-      background: rgba(74, 158, 255, 0.12);
-      border: 1px solid rgba(74, 158, 255, 0.35);
-      color: #8cc2ff;
-      font-size: 0.8rem;
+      background: rgba(10, 132, 255, 0.12);
+      border: 1px solid rgba(10, 132, 255, 0.32);
+      color: #6ab4ff;
+      font-size: 0.78rem;
       font-weight: 600;
-      margin-bottom: 18px;
+      letter-spacing: 0.01em;
+      margin-bottom: 20px;
+    }
+
+    .eyebrow .pulse {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 10px var(--green);
     }
 
     h1 {
-      font-size: clamp(2rem, 5.2vw, 3.1rem);
-      line-height: 1.1;
-      letter-spacing: -0.03em;
+      font-size: clamp(2.35rem, 6vw, 3.85rem);
       font-weight: 800;
-      margin-bottom: 14px;
+      line-height: 1.05;
+      letter-spacing: -0.038em;
+      margin-bottom: 18px;
+      background: linear-gradient(180deg, #ffffff 30%, #a1a1a6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
     }
 
-    h1 span {
-      background: linear-gradient(135deg, #70b8ff, #4a9eff, #34d399);
+    h1 .accent {
+      background: linear-gradient(135deg, #5eb0ff 0%, #0a84ff 55%, #30d158 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       background-clip: text;
     }
 
     .subtitle {
-      max-width: 610px;
-      margin: 0 auto 30px;
+      max-width: 600px;
+      margin: 0 auto 32px;
       color: var(--muted);
-      font-size: 1.04rem;
+      font-size: 1.08rem;
+      line-height: 1.55;
+      letter-spacing: -0.01em;
     }
 
-    /* Download cards */
+    /* Download Bento Cards */
     .downloads {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
       gap: 16px;
-      margin-bottom: 20px;
+      max-width: 780px;
+      margin: 0 auto 16px;
     }
 
     .dl-card {
-      background: var(--surface);
+      position: relative;
+      background: var(--card);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 22px;
+      padding: 24px;
       text-align: left;
-      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      transition: transform 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.2s ease, box-shadow 0.22s ease;
     }
 
     .dl-card:hover {
-      transform: translateY(-2px);
-      border-color: rgba(74, 158, 255, 0.55);
+      transform: translateY(-3px);
+      border-color: var(--border-strong);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
     }
 
     .dl-card.recommended {
-      border-color: rgba(74, 158, 255, 0.7);
-      box-shadow: 0 12px 38px rgba(37, 99, 235, 0.2);
+      border-color: rgba(10, 132, 255, 0.65);
+      box-shadow: 0 18px 48px rgba(10, 132, 255, 0.16);
     }
 
-    .dl-top {
+    .dl-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
+    }
+
+    .dl-platform {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .os-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
     }
 
     .dl-title {
-      font-size: 1.12rem;
+      font-size: 1.08rem;
       font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+
+    .dl-sub {
+      font-size: 0.76rem;
+      color: var(--muted);
     }
 
     .dl-tag {
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.05em;
-      padding: 3px 9px;
+      padding: 4px 10px;
       border-radius: 999px;
-      background: rgba(52, 211, 153, 0.14);
+      background: rgba(48, 209, 88, 0.14);
       color: var(--green);
       display: none;
     }
 
-    .dl-card.recommended .dl-tag {
-      display: inline-block;
-    }
+    .dl-card.recommended .dl-tag { display: inline-block; }
 
     .dl-desc {
       color: var(--muted);
       font-size: 0.88rem;
       margin-bottom: 18px;
-      min-height: 42px;
+      min-height: 40px;
     }
 
     .btn {
@@ -199,201 +281,298 @@
       justify-content: center;
       gap: 8px;
       width: 100%;
-      padding: 13px 18px;
-      border-radius: 12px;
-      font-weight: 700;
-      font-size: 0.94rem;
+      padding: 13px 20px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.92rem;
       text-decoration: none;
       cursor: pointer;
       border: 1px solid transparent;
-      transition: filter 0.15s ease, transform 0.12s ease;
+      transition: transform 0.14s ease, filter 0.16s ease, box-shadow 0.16s ease;
     }
 
-    .btn:active { transform: scale(0.98); }
-    .btn:hover { filter: brightness(1.09); }
+    .btn:active { transform: scale(0.97); }
+    .btn:hover { filter: brightness(1.08); }
 
     .btn-primary {
-      background: #0a84ff;
+      background: var(--blue);
       color: #ffffff;
-      border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(10, 132, 255, 0.35);
     }
 
     .btn-secondary {
-      background: var(--surface-2);
+      background: var(--card-2);
       border-color: var(--border);
       color: var(--text);
-      border-radius: 999px;
     }
 
     .meta-row {
       display: flex;
       justify-content: center;
       flex-wrap: wrap;
-      gap: 14px;
-      margin-top: 12px;
-      font-size: 0.82rem;
+      gap: 16px;
+      margin-top: 14px;
+      font-size: 0.8rem;
       color: var(--muted);
     }
 
     .meta-row a, .meta-row button {
-      color: #8cc2ff;
+      color: #6ab4ff;
       background: none;
       border: none;
       font: inherit;
       cursor: pointer;
-      text-decoration: underline;
-      text-underline-offset: 3px;
+      text-decoration: none;
     }
 
-    /* Interactive Trackpad Preview */
-    .preview-wrap {
-      margin: 26px auto 44px;
-      max-width: 520px;
+    .meta-row a:hover, .meta-row button:hover { text-decoration: underline; }
+
+    /* Interactive Space Black Magic Trackpad Showcase */
+    .showcase {
+      margin: 42px auto 64px;
+      max-width: 720px;
     }
 
-    .trackpad-demo {
+    .device-frame {
+      background: linear-gradient(180deg, #222226 0%, #141416 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 34px;
+      padding: 14px;
+      box-shadow:
+        0 34px 90px rgba(0, 0, 0, 0.85),
+        0 0 0 1px rgba(255, 255, 255, 0.04),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .trackpad-surface {
       position: relative;
-      height: 214px;
-      border-radius: 26px;
-      background: linear-gradient(180deg, #1e1e21 0%, #161618 48%, #121214 100%);
-      border: 1px solid #323236;
+      height: 270px;
+      border-radius: 24px;
+      background: linear-gradient(180deg, #1f1f23 0%, #17171a 48%, #111113 100%);
+      border: 1px solid rgba(255, 255, 255, 0.09);
       overflow: hidden;
       touch-action: none;
       user-select: none;
       cursor: crosshair;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
     }
 
-    .pad-hint {
+    /* Real matte glass noise overlay */
+    .trackpad-noise {
+      position: absolute;
+      inset: 0;
+      opacity: 0.09;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    .pad-topbar {
       position: absolute;
       top: 14px;
-      left: 50%;
-      transform: translateX(-50%);
-      padding: 4px 12px;
-      border-radius: 999px;
-      background: rgba(29, 36, 51, 0.85);
-      border: 1px solid rgba(74, 158, 255, 0.35);
-      font-size: 0.75rem;
-      color: var(--text);
+      left: 16px;
+      right: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       pointer-events: none;
-      white-space: nowrap;
+      z-index: 2;
+    }
+
+    .pad-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(28, 28, 30, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .pad-status i {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      display: block;
+    }
+
+    .pad-hud {
+      padding: 5px 13px;
+      border-radius: 999px;
+      background: rgba(44, 44, 46, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text);
     }
 
     .pad-zones {
       position: absolute;
       left: 0; right: 0; bottom: 0;
-      height: 40px;
-      border-top: 1px solid #2a3142;
+      height: 48px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
       display: grid;
       grid-template-columns: 1fr 1fr;
       pointer-events: none;
+      z-index: 2;
     }
 
     .pad-zones span {
       display: grid;
       place-items: center;
-      font-size: 0.7rem;
-      letter-spacing: 0.08em;
-      color: #6b7894;
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      color: var(--dim);
+      transition: background 0.12s ease, color 0.12s ease;
     }
 
     .pad-zones span:first-child {
-      border-right: 1px solid #2a3142;
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .pad-zones span.active {
+      background: rgba(255, 255, 255, 0.09);
+      color: var(--text);
     }
 
     .touch-dot {
       position: absolute;
-      width: 44px;
-      height: 44px;
-      margin: -22px 0 0 -22px;
+      width: 52px;
+      height: 52px;
+      margin: -26px 0 0 -26px;
       border-radius: 50%;
-      background: rgba(74, 158, 255, 0.2);
-      border: 1.5px solid rgba(112, 184, 255, 0.65);
+      background: radial-gradient(circle, rgba(10, 132, 255, 0.35), rgba(10, 132, 255, 0.08));
+      border: 1.5px solid rgba(10, 132, 255, 0.75);
       pointer-events: none;
       display: none;
+      z-index: 3;
     }
 
     .touch-dot::after {
       content: "";
       position: absolute;
-      inset: 15px;
+      inset: 19px;
       border-radius: 50%;
-      background: #70b8ff;
+      background: #ffffff;
+      box-shadow: 0 0 12px rgba(255, 255, 255, 0.8);
     }
 
-    /* Sections */
-    .section {
-      margin-top: 40px;
+    /* Bento Features */
+    .section-head {
+      text-align: center;
+      margin-bottom: 24px;
     }
 
-    .section h2 {
-      font-size: 1.25rem;
-      font-weight: 700;
-      margin-bottom: 14px;
-      letter-spacing: -0.015em;
+    .section-head h2 {
+      font-size: clamp(1.5rem, 3.2vw, 2.1rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      margin-bottom: 6px;
     }
 
-    .steps {
+    .section-head p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .bento {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 14px;
+      margin-bottom: 58px;
     }
 
-    .step {
-      background: var(--surface);
+    .bento-card {
+      background: var(--card-solid);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px;
+      border-radius: 20px;
+      padding: 20px;
     }
 
-    .step-num {
-      width: 26px;
-      height: 26px;
-      border-radius: 8px;
-      background: rgba(74, 158, 255, 0.16);
-      color: #8cc2ff;
-      font-weight: 800;
-      font-size: 0.82rem;
+    .bento-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: rgba(10, 132, 255, 0.14);
+      color: var(--blue);
       display: grid;
       place-items: center;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
 
-    .step h3 {
-      font-size: 0.96rem;
-      margin-bottom: 4px;
+    .bento-card h3 {
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+      letter-spacing: -0.01em;
     }
 
-    .step p {
+    .bento-card p {
       font-size: 0.84rem;
       color: var(--muted);
     }
 
-    /* Gestures table */
-    .table-card {
-      background: var(--surface);
+    /* Setup Steps */
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+      margin-bottom: 58px;
+    }
+
+    .step {
+      background: var(--card-solid);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
+      border-radius: 20px;
+      padding: 22px;
+    }
+
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(10, 132, 255, 0.16);
+      color: var(--blue);
+      font-weight: 800;
+      font-size: 0.82rem;
+      display: grid;
+      place-items: center;
+      margin-bottom: 12px;
+    }
+
+    .step h3 { font-size: 0.98rem; font-weight: 700; margin-bottom: 4px; }
+    .step p { font-size: 0.85rem; color: var(--muted); }
+
+    /* Gestures Table */
+    .table-card {
+      background: var(--card-solid);
+      border: 1px solid var(--border);
+      border-radius: 22px;
       overflow: hidden;
     }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.88rem;
+      font-size: 0.9rem;
     }
 
     th, td {
-      padding: 12px 16px;
+      padding: 14px 20px;
       text-align: left;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
     }
 
     th {
       color: var(--muted);
-      font-size: 0.74rem;
+      font-size: 0.72rem;
+      font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.08em;
       background: rgba(255, 255, 255, 0.02);
     }
 
@@ -401,114 +580,208 @@
     td:first-child { font-weight: 600; color: var(--text); white-space: nowrap; }
     td:last-child { color: var(--muted); }
 
+    .kbd {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
     footer {
-      margin-top: 48px;
+      margin-top: 64px;
       text-align: center;
-      color: var(--muted);
+      color: var(--dim);
       font-size: 0.82rem;
     }
 
     footer a {
-      color: #8cc2ff;
+      color: #6ab4ff;
       text-decoration: none;
     }
 
-    @media (max-width: 560px) {
+    @media (max-width: 620px) {
+      .nav-links a:not(.nav-pill) { display: none; }
       td:first-child { white-space: normal; }
-      header { padding-bottom: 24px; }
+      .trackpad-surface { height: 220px; }
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div class="brand">
-        <div class="logo" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4a9eff" stroke-width="2" stroke-linecap="round">
-            <rect x="2" y="4" width="20" height="16" rx="3" />
-            <line x1="2" y1="14.5" x2="22" y2="14.5" />
-            <line x1="12" y1="14.5" x2="12" y2="20" />
-            <circle cx="9.5" cy="9.5" r="1.4" fill="#70b8ff" stroke="none" />
-          </svg>
-        </div>
-        <span>Precision Trackpad</span>
-      </div>
-      <div class="badge"><span class="dot"></span> Bluetooth Only · No Wi-Fi</div>
-    </header>
+  <div class="ambient"></div>
 
-    <section class="hero">
-      <div class="pill">Works with your Phone Link Bluetooth pairing</div>
-      <h1>Your Android phone,<br />now a <span>Windows Precision Trackpad</span></h1>
+  <div class="nav-wrap">
+    <nav>
+      <a class="brand" href="#">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0a84ff" stroke-width="2" stroke-linecap="round">
+            <rect x="2.5" y="4.5" width="19" height="15" rx="3.5" />
+            <line x1="3" y1="15" x2="21" y2="15" stroke="#636366" stroke-width="1.5" />
+            <circle cx="12" cy="10" r="1.7" fill="#0a84ff" stroke="none" />
+          </svg>
+        </span>
+        <span>Precision Trackpad</span>
+      </a>
+      <div class="nav-links">
+        <a href="#download">Download</a>
+        <a href="#setup">Setup</a>
+        <a href="#gestures">Gestures</a>
+        <a class="nav-pill" id="navRepo" href="https://github.com/Rshah916/PrecisionTrackpad">GitHub</a>
+      </div>
+    </nav>
+  </div>
+
+  <main class="container">
+    <section class="hero" id="download">
+      <div class="eyebrow"><span class="pulse"></span> Direct Bluetooth · Phone Link Ready</div>
+      <h1>Your phone,<br />now a <span class="accent">Magic Trackpad</span><br />for Windows.</h1>
       <p class="subtitle">
-        Replicate 1-, 2-, 3-, and 4-finger laptop trackpad gestures, smooth scrolling, pinch-to-zoom,
-        live Alt+Tab, keyboard typing, and media controls over Bluetooth.
+        Every 1-, 2-, 3-, and 4-finger Windows Precision gesture, smooth momentum scroll, pinch-to-zoom, and live Alt+Tab — straight over Bluetooth.
       </p>
 
       <div class="downloads">
         <div class="dl-card" id="cardAndroid">
-          <div class="dl-top">
-            <div class="dl-title">Android App</div>
-            <span class="dl-tag">Your device</span>
+          <div class="dl-head">
+            <div class="dl-platform">
+              <div class="os-badge" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#30d158" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="6" y="3" width="12" height="18" rx="3" />
+                  <line x1="10" y1="17.5" x2="14" y2="17.5" />
+                </svg>
+              </div>
+              <div>
+                <div class="dl-title">Android App</div>
+                <div class="dl-sub">Android 7.0+ · Sideways Fullscreen</div>
+              </div>
+            </div>
+            <span class="dl-tag">This Device</span>
           </div>
-          <p class="dl-desc">Install on Android 7.0+ (auto-connects to your paired Windows laptop via Bluetooth).</p>
-          <a class="btn btn-primary" id="btnApk" href="#">
-            Download APK (Android)
-          </a>
+          <p class="dl-desc">Space Black matte trackpad with haptic clicks, keyboard drawer, and in-app updates.</p>
+          <a class="btn btn-primary" id="btnApk" href="#">Download APK</a>
         </div>
 
         <div class="dl-card" id="cardWindows">
-          <div class="dl-top">
-            <div class="dl-title">Windows Receiver</div>
-            <span class="dl-tag">Your device</span>
+          <div class="dl-head">
+            <div class="dl-platform">
+              <div class="os-badge" aria-hidden="true">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#0a84ff" stroke-width="1.8" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="13" rx="2" />
+                  <line x1="8" y1="20" x2="16" y2="20" stroke-linecap="round" />
+                  <line x1="12" y1="17" x2="12" y2="20" stroke-linecap="round" />
+                </svg>
+              </div>
+              <div>
+                <div class="dl-title">Windows Receiver</div>
+                <div class="dl-sub">Windows 10 / 11 · Zero Install</div>
+              </div>
+            </div>
+            <span class="dl-tag">This Device</span>
           </div>
-          <p class="dl-desc">Tiny zero-install x64 app for Windows 10/11 with tray icon &amp; custom gesture mapping.</p>
-          <a class="btn btn-secondary" id="btnExe" href="#">
-            Download EXE (Windows)
-          </a>
+          <p class="dl-desc">Apple-styled Bluetooth receiver with custom gesture mapping, tray mode, and one-click updates.</p>
+          <a class="btn btn-secondary" id="btnExe" href="#">Download EXE</a>
         </div>
       </div>
 
       <div class="meta-row">
-        <span id="releaseInfo">Latest release · Direct download</span>
-        <a id="linkRelease" href="#">View on GitHub Releases</a>
+        <span id="releaseInfo">Latest Release · Direct Download</span>
+        <a id="linkRelease" href="#">Release Notes</a>
         <button type="button" id="btnCopyUrl">Copy link for phone</button>
       </div>
     </section>
 
-    <div class="preview-wrap">
-      <div class="trackpad-demo" id="demoPad" aria-label="Interactive trackpad surface preview">
-        <div class="pad-hint" id="demoHint">Try dragging on this surface preview</div>
-        <div class="touch-dot" id="demoDot"></div>
-        <div class="pad-zones">
-          <span>LEFT</span>
-          <span>RIGHT</span>
-        </div>
-      </div>
-    </div>
-
-    <section class="section">
-      <h2>Quick Setup (3 Steps)</h2>
-      <div class="steps">
-        <div class="step">
-          <div class="step-num">1</div>
-          <h3>Open on Windows</h3>
-          <p>Download and run <strong>PrecisionTrackpadReceiver.exe</strong> on your laptop. Keep Bluetooth turned ON.</p>
-        </div>
-        <div class="step">
-          <div class="step-num">2</div>
-          <h3>Install on Android</h3>
-          <p>Tap <strong>Download APK</strong> above on your phone, open <strong>PrecisionTrackpad.apk</strong>, and allow install if prompted.</p>
-        </div>
-        <div class="step">
-          <div class="step-num">3</div>
-          <h3>Connect via Bluetooth</h3>
-          <p>Open the app, tap <strong>Connect</strong>, and pick your laptop (already paired through Phone Link). Done!</p>
+    <section class="showcase">
+      <div class="device-frame">
+        <div class="trackpad-surface" id="demoPad" aria-label="Interactive Space Black Trackpad preview">
+          <div class="trackpad-noise"></div>
+          <div class="pad-topbar">
+            <div class="pad-status"><i></i> Connected via Bluetooth</div>
+            <div class="pad-hud" id="demoHint">Touch &amp; drag to preview</div>
+          </div>
+          <div class="touch-dot" id="demoDot"></div>
+          <div class="pad-zones">
+            <span id="zoneLeft">LEFT</span>
+            <span id="zoneRight">RIGHT</span>
+          </div>
         </div>
       </div>
     </section>
 
-    <section class="section">
-      <h2>Supported Precision Gestures</h2>
+    <section class="bento">
+      <div class="bento-card">
+        <div class="bento-icon" aria-hidden="true">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6.5 6.5l11 11L12 23V1l5.5 5.5-11 11" />
+          </svg>
+        </div>
+        <h3>Pure Bluetooth</h3>
+        <p>Connects directly over Bluetooth RFCOMM using your existing Phone Link pairing. No Wi-Fi or IP needed.</p>
+      </div>
+
+      <div class="bento-card">
+        <div class="bento-icon" aria-hidden="true">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="6" width="20" height="12" rx="3" />
+          </svg>
+        </div>
+        <h3>Sideways Fullscreen</h3>
+        <p>Rotate your phone sideways and the menus disappear for a massive edge-to-edge trackpad.</p>
+      </div>
+
+      <div class="bento-card">
+        <div class="bento-icon" aria-hidden="true">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <circle cx="9" cy="12" r="3" />
+            <circle cx="15" cy="12" r="3" />
+          </svg>
+        </div>
+        <h3>Multi-Touch Precision</h3>
+        <p>Subpixel cursor acceleration, momentum scroll, pinch-to-zoom, live Alt+Tab, and ClickPad zones.</p>
+      </div>
+
+      <div class="bento-card">
+        <div class="bento-icon" aria-hidden="true">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 8v8M8.5 12.5L12 16l3.5-3.5" />
+          </svg>
+        </div>
+        <h3>Built-in Updates</h3>
+        <p>Check and install new versions directly from inside both the Android app and Windows receiver.</p>
+      </div>
+    </section>
+
+    <section id="setup">
+      <div class="section-head">
+        <h2>Ready in 30 seconds</h2>
+        <p>Works with the Bluetooth pairing you already set up for Microsoft Phone Link.</p>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <h3>Open on Windows</h3>
+          <p>Download and launch <strong>PrecisionTrackpadReceiver.exe</strong> on your laptop with Bluetooth ON.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <h3>Install on Android</h3>
+          <p>Tap <strong>Download APK</strong> above on your phone and install <strong>PrecisionTrackpad.apk</strong>.</p>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <h3>Tap Connect</h3>
+          <p>Open the app on your phone, tap <strong>Connect</strong>, and pick your Windows laptop from the list.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="gestures">
+      <div class="section-head">
+        <h2>Every Precision Gesture</h2>
+        <p>Customize any tap or swipe anytime in the Windows receiver.</p>
+      </div>
       <div class="table-card">
         <table>
           <thead>
@@ -522,12 +795,12 @@
             <tr><td>1-finger double-tap &amp; hold</td><td>Double click · Click &amp; drag (select text / move files)</td></tr>
             <tr><td>Bottom LEFT / RIGHT zones</td><td>Physical-style ClickPad buttons (hold + drag with 2nd finger)</td></tr>
             <tr><td>2-finger drag</td><td>Smooth vertical &amp; horizontal scroll with momentum</td></tr>
-            <tr><td>2-finger tap / pinch</td><td>Right click · Pinch-to-zoom (Ctrl + Wheel)</td></tr>
-            <tr><td>3-finger tap</td><td>Search (Win+S) — remappable</td></tr>
-            <tr><td>3-finger swipe up / down</td><td>Task View (Win+Tab) / Show Desktop (Win+D)</td></tr>
-            <tr><td>3-finger swipe left / right</td><td>Live continuous Alt+Tab app switcher</td></tr>
-            <tr><td>4-finger tap</td><td>Quick Settings (Win+A) — remappable</td></tr>
-            <tr><td>4-finger swipe left / right</td><td>Switch Virtual Desktops (Win+Ctrl+Left/Right)</td></tr>
+            <tr><td>2-finger tap / pinch</td><td>Right click · Pinch-to-zoom (<span class="kbd">Ctrl</span> + Wheel)</td></tr>
+            <tr><td>3-finger tap</td><td>Search (<span class="kbd">Win</span> + <span class="kbd">S</span>) — remappable</td></tr>
+            <tr><td>3-finger swipe up / down</td><td>Task View (<span class="kbd">Win</span> + <span class="kbd">Tab</span>) / Show Desktop (<span class="kbd">Win</span> + <span class="kbd">D</span>)</td></tr>
+            <tr><td>3-finger swipe left / right</td><td>Live continuous <span class="kbd">Alt</span> + <span class="kbd">Tab</span> app switcher</td></tr>
+            <tr><td>4-finger tap</td><td>Quick Settings (<span class="kbd">Win</span> + <span class="kbd">A</span>) — remappable</td></tr>
+            <tr><td>4-finger swipe left / right</td><td>Switch Virtual Desktops (<span class="kbd">Win</span> + <span class="kbd">Ctrl</span> + <span class="kbd">←</span>/<span class="kbd">→</span>)</td></tr>
             <tr><td>Keyboard &amp; Media drawer</td><td>Type text, arrows, Copy/Paste, Volume, Play/Pause, Snip, Lock PC</td></tr>
           </tbody>
         </table>
@@ -535,61 +808,51 @@
     </section>
 
     <footer>
-      <p>Built for direct Bluetooth control · <a id="linkRepo" href="#">Source on GitHub</a></p>
+      <p>Precision Trackpad · Bluetooth HID-style experience for Windows · <a id="linkRepo" href="#">View Source on GitHub</a></p>
     </footer>
-  </div>
+  </main>
 
   <script>
     (function () {
-      // Automatically detect GitHub owner & repo from https://<owner>.github.io/<repo>/
       var host = window.location.hostname || "";
       var pathParts = window.location.pathname.split("/").filter(Boolean);
-      var owner = "";
-      var repo = "";
+      var owner = "Rshah916";
+      var repo = "PrecisionTrackpad";
 
       if (host.endsWith(".github.io")) {
-        owner = host.replace(".github.io", "");
-        repo = pathParts[0] || "";
+        owner = host.replace(".github.io", "") || owner;
+        repo = pathParts[0] || repo;
       }
 
-      var baseRepoUrl = owner && repo
-        ? "https://github.com/" + owner + "/" + repo
-        : "https://github.com/";
-
-      var releaseBase = owner && repo
-        ? baseRepoUrl + "/releases/latest/download/"
-        : "#";
+      var baseRepoUrl = "https://github.com/" + owner + "/" + repo;
+      var releaseBase = baseRepoUrl + "/releases/latest/download/";
 
       var btnApk = document.getElementById("btnApk");
       var btnExe = document.getElementById("btnExe");
       var linkRelease = document.getElementById("linkRelease");
       var linkRepo = document.getElementById("linkRepo");
+      var navRepo = document.getElementById("navRepo");
       var releaseInfo = document.getElementById("releaseInfo");
 
-      if (owner && repo) {
-        btnApk.href = releaseBase + "PrecisionTrackpad.apk";
-        btnExe.href = releaseBase + "PrecisionTrackpadReceiver.exe";
-        linkRelease.href = baseRepoUrl + "/releases/latest";
-        linkRepo.href = baseRepoUrl;
+      btnApk.href = releaseBase + "PrecisionTrackpad.apk";
+      btnExe.href = releaseBase + "PrecisionTrackpadReceiver.exe";
+      linkRelease.href = baseRepoUrl + "/releases/latest";
+      linkRepo.href = baseRepoUrl;
+      navRepo.href = baseRepoUrl;
 
-        // Fetch release asset sizes if available
-        fetch("https://api.github.com/repos/" + owner + "/" + repo + "/releases/latest")
-          .then(function (r) { return r.ok ? r.json() : null; })
-          .then(function (data) {
-            if (!data || !Array.isArray(data.assets)) return;
-            var apk = data.assets.find(function (a) { return a.name === "PrecisionTrackpad.apk"; });
-            var exe = data.assets.find(function (a) { return a.name === "PrecisionTrackpadReceiver.exe"; });
-            var bits = [];
-            if (apk) bits.push("APK " + (apk.size / 1048576).toFixed(1) + " MB");
-            if (exe) bits.push("EXE " + Math.round(exe.size / 1024) + " KB");
-            if (bits.length) releaseInfo.textContent = "Ready · " + bits.join(" · ");
-          })
-          .catch(function () {});
-      } else {
-        releaseInfo.textContent = "Preview mode — links activate on GitHub Pages";
-      }
+      fetch("https://api.github.com/repos/" + owner + "/" + repo + "/releases/latest")
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (data) {
+          if (!data || !Array.isArray(data.assets)) return;
+          var apk = data.assets.find(function (a) { return a.name === "PrecisionTrackpad.apk"; });
+          var exe = data.assets.find(function (a) { return a.name === "PrecisionTrackpadReceiver.exe"; });
+          var bits = [];
+          if (apk) bits.push("APK " + (apk.size / 1048576).toFixed(1) + " MB");
+          if (exe) bits.push("EXE " + Math.round(exe.size / 1024) + " KB");
+          if (bits.length) releaseInfo.textContent = "Ready · " + bits.join(" · ");
+        })
+        .catch(function () {});
 
-      // Highlight button matching visitor's OS
       var ua = navigator.userAgent || "";
       if (/Android/i.test(ua)) {
         document.getElementById("cardAndroid").classList.add("recommended");
@@ -601,7 +864,6 @@
         btnApk.classList.add("btn-secondary");
       }
 
-      // Copy link button
       var btnCopy = document.getElementById("btnCopyUrl");
       btnCopy.addEventListener("click", function () {
         var url = window.location.href;
@@ -615,23 +877,29 @@
         }
       });
 
-      // Interactive surface preview
       var pad = document.getElementById("demoPad");
       var dot = document.getElementById("demoDot");
       var hint = document.getElementById("demoHint");
+      var zoneLeft = document.getElementById("zoneLeft");
+      var zoneRight = document.getElementById("zoneRight");
       var active = false;
 
       function moveDot(e) {
         var rect = pad.getBoundingClientRect();
-        var x = e.clientX - rect.left;
-        var y = e.clientY - rect.top;
-        dot.style.left = Math.max(0, Math.min(rect.width, x)) + "px";
-        dot.style.top = Math.max(0, Math.min(rect.height, y)) + "px";
+        var x = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
+        var y = Math.max(0, Math.min(rect.height, e.clientY - rect.top));
+        dot.style.left = x + "px";
+        dot.style.top = y + "px";
         dot.style.display = "block";
-        if (y > rect.height - 40) {
-          hint.textContent = x < rect.width * 0.5 ? "Left ClickPad Zone" : "Right ClickPad Zone";
+
+        var inZones = y > rect.height - 48;
+        zoneLeft.classList.toggle("active", inZones && x < rect.width * 0.5);
+        zoneRight.classList.toggle("active", inZones && x >= rect.width * 0.5);
+
+        if (inZones) {
+          hint.textContent = x < rect.width * 0.5 ? "Left ClickPad" : "Right ClickPad";
         } else {
-          hint.textContent = "Tracking · " + Math.round(x) + ", " + Math.round(y);
+          hint.textContent = "Cursor · " + Math.round(x) + ", " + Math.round(y);
         }
       }
 
@@ -646,7 +914,9 @@
         if (!active) return;
         active = false;
         dot.style.display = "none";
-        hint.textContent = "Try dragging on this surface preview";
+        zoneLeft.classList.remove("active");
+        zoneRight.classList.remove("active");
+        hint.textContent = "Touch & drag to preview";
       });
     })();
   </script>
