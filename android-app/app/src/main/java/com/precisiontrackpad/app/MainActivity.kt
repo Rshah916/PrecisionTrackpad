@@ -267,11 +267,6 @@ class MainActivity : AppCompatActivity(),
             }
         }
 
-        if (scrollToUpdates) {
-            checkForAppUpdate(txtUpd, btnUpd, pkgInfo?.lastUpdateTime ?: 0L)
-            view.post { (view as? android.widget.ScrollView)?.fullScroll(View.FOCUS_DOWN) }
-        }
-
         dialog.show()
     }
 
@@ -323,11 +318,6 @@ class MainActivity : AppCompatActivity(),
         view.findViewById<Button>(R.id.btnScreenshot).setOnClickListener { sendQuickMedia(TrackpadProtocol.MEDIA_SCREENSHOT) }
         view.findViewById<Button>(R.id.btnEmoji).setOnClickListener { sendQuickMedia(TrackpadProtocol.MEDIA_EMOJI) }
         view.findViewById<Button>(R.id.btnLock).setOnClickListener { sendQuickMedia(TrackpadProtocol.MEDIA_LOCK) }
-
-        if (scrollToUpdates) {
-            checkForAppUpdate(txtUpd, btnUpd, pkgInfo?.lastUpdateTime ?: 0L)
-            view.post { (view as? android.widget.ScrollView)?.fullScroll(View.FOCUS_DOWN) }
-        }
 
         dialog.show()
     }
